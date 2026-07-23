@@ -387,6 +387,16 @@ adelante, cada procedimiento clásico va acompañado de su versión corregida, y
 comparación entre ambos es parte del resultado.
 \end{cajaClave}
 
+\subsection{Descriptivos por año}
+
+\begin{table}[htbp]\centering\scriptsize
+\caption{Estadística descriptiva de $\Kp$ por año: posición, dispersión y forma.
+Se reportan asimetría y curtosis porque son el argumento cuantitativo de por qué
+no usamos la normal: la asimetría positiva marcada indica cola derecha larga, que
+es justamente el régimen de tormenta que interesa.}
+\input{../resultados/tablas/descriptivos_por_anio.tex}
+\end{table}
+
 \subsection{Un detalle de implementación que cambia las cifras}
 
 Las fases del ciclo solar \textbf{no son intervalos de tiempo contiguos}: la fase
@@ -449,7 +459,7 @@ intervalo no es una propiedad de los datos sino de los supuestos.}
 \toprule
 \textbf{Método} & \textbf{IC 95\pc{} (\%)} & \textbf{Supone} \\
 \midrule
-Wald                      & [\WilsonInf, \WilsonSup]\phantom{0} & normalidad e independencia \\
+Wald                      & [\WaldInf, \WaldSup] & normalidad e independencia \\
 Wilson                    & [\WilsonInf, \WilsonSup] & independencia \\
 Wilson con $n$ efectivo   & [\WilsonEffInf, \WilsonEffSup] & --- \\
 Bootstrap iid             & [\BootIidInf, \BootIidSup] & independencia \\
@@ -535,24 +545,67 @@ dipolar terrestre. Se reportan ambas comparaciones; la de equinoccios contra
 solsticios da un efecto mayor y coherente con el mecanismo. Una prueba de
 hipótesis sin hipótesis física detrás produce números, no conocimiento.
 
+La regresión de la Sección~10 confirma este diagnóstico de forma independiente:
+los armónicos \emph{semianuales} son significativos ($F = \FConjuntaSemianual$,
+$p = \PConjuntaSemianual$) mientras los \emph{anuales} no lo son
+($p = \PConjuntaAnual$). La estacionalidad geomagnética existe, tiene periodo de
+seis meses y está donde la física decía que estaría.
+
 % =====================================================================
 \section{Modelo de regresión y diagnóstico}
 
 \subsection{Especificación}
 
-\[
-\Kp_{\max}(t) = \beta_0 + \beta_1 \mathrm{SN}(t-k) + \beta_2 \mathrm{F10.7}(t-k)
-+ \beta_3 \sin\tfrac{2\pi m}{12} + \beta_4 \cos\tfrac{2\pi m}{12} + \varepsilon(t)
-\]
+\begin{align*}
+\Kp_{\max}(t) = \beta_0 &+ \beta_1 \mathrm{SN}(t-k) + \beta_2 \mathrm{F10.7}(t-k)\\
+&+ \beta_3 \sin\tfrac{2\pi m}{12} + \beta_4 \cos\tfrac{2\pi m}{12}
+ + \beta_5 \sin\tfrac{4\pi m}{12} + \beta_6 \cos\tfrac{4\pi m}{12} + \varepsilon(t)
+\end{align*}
 
 Tres decisiones de diseño: respuesta \emph{diaria} (para no replicar ocho veces
-cada regresor solar); estacionalidad en senos y cosenos (para respetar la
-circularidad del calendario con dos grados de libertad en vez de once variables
-ficticias); y errores estándar \textbf{HAC} de Newey--West con \RezagosHAC{}
-rezagos, porque los residuos están autocorrelacionados. Esta última es
-literalmente el ``error a evitar'' que menciona la consigna del grupo: la razón
+cada regresor solar); estacionalidad en armónicos (para respetar la circularidad
+del calendario con pocos grados de libertad); y errores estándar \textbf{HAC} de
+Newey--West con \RezagosHAC{} rezagos, porque los residuos están
+autocorrelacionados. Esta última es literalmente el ``error a evitar'' que
+menciona la consigna del grupo: la razón
 $\mathrm{SE_{HAC}}/\mathrm{SE_{OLS}}$ llega a \RazonSEMaxima, o sea los
 $p$-valores clásicos usaban un error estándar hasta un 40\pc{} menor que el real.
+
+\subsection{Por qué hay dos pares de armónicos, y no uno}
+
+La consigna escribe la especificación como \texttt{Kp \textasciitilde{} sunspot +
+F10.7 + mes}. Sustituir \texttt{mes} por senos y cosenos es una decisión que hay
+que justificar con datos, no solo con un argumento de parsimonia, así que
+ajustamos también la versión literal con el mes como factor de
+\ParametrosMesCategorico{} variables ficticias.
+
+El contraste reveló un error en nuestra primera especificación. Con un solo par
+de armónicos de periodo 12 meses, la estacionalidad salía \emph{no significativa}
+($F = \FConjuntaAnual$, $p = \PConjuntaAnual$) mientras el modelo categórico
+alcanzaba $R^2 = \OLSRMesCategorico$, más del doble. La causa es física: el
+efecto Russell--McPherron predice máxima eficiencia de acoplamiento cerca de
+\textbf{ambos} equinoccios, o sea una variación \textbf{semianual} con dos
+máximos por año. Ningún término de periodo 12 meses puede representar esa forma,
+por muchos que se agreguen.
+
+Añadiendo el par de periodo 6 meses, la conclusión se invierte:
+
+\begin{center}\small
+\begin{tabular}{@{}lccl@{}}
+\toprule
+\textbf{Hipótesis nula} & $F$ & $p$ & \\
+\midrule
+$\beta_{\mathrm{SN}} = \beta_{\mathrm{F10.7}} = 0$ & \FConjuntaSolar & \PConjuntaSolar & se rechaza \\
+armónicos \textbf{anuales} $= 0$ & \FConjuntaAnual & \PConjuntaAnual & \emph{no} se rechaza \\
+armónicos \textbf{semianuales} $= 0$ & \FConjuntaSemianual & \PConjuntaSemianual & se rechaza \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con cuatro armónicos el modelo alcanza $R^2 = \OLSR$, prácticamente lo mismo que
+las \ParametrosMesCategorico{} variables ficticias ($\OLSRMesCategorico$) con
+menos de la mitad de parámetros. La estacionalidad geomagnética es
+\textbf{semianual}, y la parametrización parsimoniosa la captura por completo.
 
 \subsection{Selección del rezago}
 
@@ -579,21 +632,9 @@ modelo no puede repartir el crédito, y los coeficientes individuales salen
 inestables: el de SN con $p = 0.996$ y el de F10.7 con $p = 0.004$. Concluir de
 ahí que ``el flujo de radio predice y las manchas no'' sería \textbf{falso}. La
 pregunta bien planteada es conjunta, y la responde una prueba de Wald con
-covarianza HAC:
-
-\begin{center}\small
-\begin{tabular}{@{}lccl@{}}
-\toprule
-\textbf{Hipótesis nula} & $F$ & $p$ & \textbf{Conclusión} \\
-\midrule
-$\beta_{\mathrm{SN}} = \beta_{\mathrm{F10.7}} = 0$ & \FConjuntaSolar & \PConjuntaSolar & se rechaza \\
-$\beta_{\sin} = \beta_{\cos} = 0$ & \FConjuntaEstacional & \PConjuntaEstacional & no se rechaza \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Conjuntamente, los índices solares sí aportan; la estacionalidad, sobre la
-severidad diaria y controlando por el nivel solar, no.
+covarianza HAC: $F = \FConjuntaSolar$, $p = \PConjuntaSolar$. Conjuntamente los
+índices solares \textbf{sí} aportan, aunque el modelo no pueda decir cuál de los
+dos lo hace.
 
 \subsection{Diagnóstico}
 

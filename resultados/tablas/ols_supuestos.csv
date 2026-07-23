@@ -1,5 +1,5 @@
 prueba,estadistico,p_valor,hipotesis_nula
-Breusch-Pagan (LM),17.96754277169595,0.0012522535979590922,residuos homocedasticos
-Shapiro-Wilk (n=5000),0.9778123489735444,3.022515638108598e-27,residuos normales
-Jarque-Bera,348.3558853505074,2.2671519411735164e-76,residuos normales
-Durbin-Watson,1.0237673755076517,,residuos sin autocorrelacion de orden 1 (DW ~ 2)
+Breusch-Pagan (LM),42.598169529745206,1.4006886682508042e-07,residuos homocedasticos
+Shapiro-Wilk (n=5000),0.9788016008129709,1.0981645212894439e-26,residuos normales
+Jarque-Bera,341.4056366078623,7.323319220506475e-75,residuos normales
+Durbin-Watson,1.0459840856249851,,residuos sin autocorrelacion de orden 1 (DW ~ 2)

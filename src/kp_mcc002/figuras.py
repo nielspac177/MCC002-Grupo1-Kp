@@ -14,6 +14,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import seaborn as sns
 from matplotlib.lines import Line2D
 from scipy import stats
 
@@ -71,24 +72,26 @@ def fig02_distribucion_anual(tri: pd.DataFrame, por_anio: pd.DataFrame):
     Contesta: el maximo solar (2014) es el ano mas tormentoso? La respuesta
     visual es que no, y de ahi arranca el matiz central del trabajo.
     """
-    fig, axs = plt.subplots(2, 1, figsize=(11, 6.5), sharex=True,
-                            gridspec_kw={"height_ratios": [1.4, 1], "hspace": 0.1})
+    fig, axs = plt.subplots(2, 1, figsize=(11, 6.5),
+                            gridspec_kw={"height_ratios": [1.4, 1], "hspace": 0.16})
     anios = sorted(tri["anio"].unique())
-    datos_caja = [tri.loc[tri["anio"] == a, "Kp"].to_numpy() for a in anios]
+    fase_anual = tri.groupby("anio")["fase"].agg(lambda s: s.value_counts().idxmax())
 
     ax = axs[0]
-    bp = ax.boxplot(datos_caja, positions=anios, widths=0.62, patch_artist=True,
-                    showfliers=True, flierprops=dict(marker=".", ms=2.2, mfc=GRIS,
-                                                     mec="none", alpha=0.35),
-                    medianprops=dict(color=NEGRO, lw=1.5),
-                    whiskerprops=dict(color="#666666"), capprops=dict(color="#666666"))
-    fase_anual = tri.groupby("anio")["fase"].agg(lambda s: s.value_counts().idxmax())
-    for caja, a in zip(bp["boxes"], anios):
+    # seaborn maneja el agrupado por categoria y el orden de las cajas; el color
+    # se asigna despues por fase para que la lectura no dependa del eje.
+    sns.boxplot(data=tri, x="anio", y="Kp", ax=ax, order=anios,
+                width=0.62, linewidth=0.9,
+                flierprops=dict(marker=".", ms=2.2, mfc=GRIS, mec="none", alpha=0.35),
+                medianprops=dict(color=NEGRO, lw=1.5),
+                whiskerprops=dict(color="#666666"), capprops=dict(color="#666666"))
+    for caja, a in zip(ax.patches, anios):
         caja.set_facecolor(COLOR_FASE[fase_anual[a]])
         caja.set_alpha(0.55)
         caja.set_edgecolor("#555555")
+    ax.set_xlabel("")
     ax.axhline(datos.UMBRAL_TORMENTA, color=BERMELLON, ls="--", lw=1.2)
-    ax.text(anios[0] - 0.4, 5.15, "umbral de tormenta", color=BERMELLON, fontsize=8.5)
+    ax.text(-0.4, 5.15, "umbral de tormenta", color=BERMELLON, fontsize=8.5)
     ax.set_ylabel("Indice Kp")
     ax.set_title("Distribucion anual de Kp: el maximo solar no es el ano mas tormentoso")
     ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, fc=COLOR_FASE[f], alpha=0.55)

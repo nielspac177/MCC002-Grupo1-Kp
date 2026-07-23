@@ -70,6 +70,8 @@ Generado por `scripts/construir_dataset.py`. No editar a mano.
 | `n_tormenta` | int 0-8 | Intervalos del dia con Kp >= 5 |
 | `mes_sin` | float [-1,1] | sen(2 pi mes / 12): componente estacional |
 | `mes_cos` | float [-1,1] | cos(2 pi mes / 12): componente estacional |
+| `semi_sin` | - | - |
+| `semi_cos` | - | - |
 | `F10_7obs_limpio` | float, s.f.u. | F10_7obs con las rafagas de radio puestas a NaN |
 | `F10_7adj_limpio` | float, s.f.u. | F10_7adj con las rafagas de radio puestas a NaN |
 | `rafaga_f107` | bool | Dia marcado como contaminado por rafaga de radio |

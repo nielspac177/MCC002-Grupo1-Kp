@@ -78,7 +78,7 @@ Cada bloque temático repite la secuencia del curso:
 | **Evaluación crítica** | Qué supone el método, dónde falla y qué no se puede concluir |
 
 El código que hace el trabajo pesado vive en el paquete `src/kp_mcc002/`, que
-tiene 71 pruebas unitarias en `tests/`. Aquí se importa y se explica: así el
+tiene 91 pruebas unitarias en `tests/`. Aquí se importa y se explica: así el
 notebook cuenta la historia sin convertirse en un muro de código, y cada
 función crítica está verificada contra una implementación de referencia.
 
@@ -89,7 +89,7 @@ pip install -r requirements.txt
 python scripts/descargar_datos.py     # descarga desde GFZ y SILSO
 python scripts/construir_dataset.py   # construye los datasets analíticos
 python scripts/ejecutar_analisis.py   # análisis completo + figuras
-pytest                                # 71 pruebas
+pytest                                # 91 pruebas
 ```
 
 Toda fuente de aleatoriedad se deriva de una única semilla, `SEMILLA = 20260101`.
@@ -349,6 +349,26 @@ M(r"""
 Antes de contrastar hipótesis hay que saber con qué distribución tratamos. Dos números
 mandan sobre la elección de métodos: la **asimetría** (¿la normal es defendible?) y la
 **autocorrelación** (¿las observaciones son independientes?).
+
+## Marco teórico
+
+La **asimetría** de Fisher, $\gamma_1 = \mathbb{E}[(X-\mu)^3]/\sigma^3$, vale 0 para
+cualquier distribución simétrica; positiva indica cola derecha larga. La **curtosis de
+exceso**, $\gamma_2 = \mathbb{E}[(X-\mu)^4]/\sigma^4 - 3$, se define restando 3 para que
+la normal valga exactamente 0.
+
+Para la dependencia temporal, la autocorrelación muestral a rezago $k$ es
+
+$$\rho(k) = \frac{\sum_{t} (x_t - \bar x)(x_{t+k} - \bar x)}{\sum_t (x_t - \bar x)^2},$$
+
+y el **tiempo de autocorrelación integrado** $\tau = 1 + 2\sum_{k\ge1}\rho(k)$ resume
+cuántas observaciones consecutivas hacen falta para obtener un dato efectivamente nuevo.
+
+## Solución algorítmica
+
+`frecuentista.resumen` calcula los descriptivos completos; `frecuentista.autocorrelacion`
+y `tiempo_autocorrelacion` implementan lo anterior, esta última con la regla de
+truncamiento de Geyer sobre sumas apareadas.
 """)
 
 C(r"""
@@ -463,6 +483,12 @@ La prueba principal es Mann-Whitney: $Kp$ es discreto, acotado y muy asimétrico
 que una prueba de rangos es más apropiada que una de medias. Reportamos Welch porque la
 consigna lo pide y porque la comparación entre su versión ingenua y la corregida es
 justamente el punto.
+
+## Solución algorítmica
+
+`bloque_pregunta_central` ejecuta los cuatro instrumentos sobre las mismas dos muestras,
+pasando además las **posiciones originales** de cada observación para que $\tau$ y los
+bloques del bootstrap se calculen dentro de cada tramo temporalmente contiguo.
 """)
 
 C(r"""
@@ -918,6 +944,13 @@ Tres decisiones que hay que poder defender:
 3. **Errores estándar HAC (Newey-West).** Los residuos están autocorrelacionados. OLS
    sigue siendo insesgado, pero su varianza clásica está mal. Este es literalmente el
    "error a evitar" que menciona la consigna del grupo.
+
+## Solución algorítmica
+
+`regresion.ajustar_ols` ajusta el modelo con `statsmodels` y devuelve los errores
+estándar clásicos y HAC lado a lado; `regresion.prueba_conjunta` hace las pruebas de
+Wald sobre bloques de coeficientes; `regresion.validacion_cruzada` implementa los dos
+esquemas de partición con sus baselines.
 """)
 
 C(r"""
@@ -969,6 +1002,46 @@ el coeficiente de SN salga indistinguible de cero mientras el de F10.7 es signif
 con dos regresores casi colineales, el modelo no puede repartir el crédito entre ellos.
 No es un defecto a "corregir" eliminando uno; es información sobre lo que los datos
 pueden y no pueden identificar.
+""")
+
+M(r"""
+### La consigna dice `Kp ~ sunspot + F10.7 + mes`: ¿basta con senos y cosenos?
+
+Sustituir `mes` por un par $(\sin, \cos)$ de periodo 12 es una decisión de parsimonia
+que hay que **verificar**, no solo argumentar. Ajustamos también la especificación
+literal, con el mes como factor de 11 variables ficticias.
+
+El contraste destapó un error en nuestra primera especificación.
+""")
+
+C(r"""
+comp = reg["modelo_mes_categorico"]["comparacion"]
+print(f"R² con armónicos            : {comp['R2_armonicos']:.4f}  "
+      f"({comp['parametros_armonicos']} parámetros estacionales)")
+print(f"R² con mes categórico       : {comp['R2_mes_categorico']:.4f}  "
+      f"({comp['parametros_mes_categorico']} parámetros estacionales)")
+print()
+for etiqueta, clave in [("estacionalidad completa", "prueba_conjunta_estacional"),
+                        ("armónicos ANUALES", "prueba_conjunta_anual"),
+                        ("armónicos SEMIANUALES", "prueba_conjunta_semianual")]:
+    t = reg["modelo_fisico"][clave]
+    print(f"  {etiqueta:24s} F = {t['estadistico_F']:7.2f}   p = {t['p_valor']:.3e}")
+""")
+
+M(r"""
+**El armónico anual es inútil y el semianual es el que manda.** Con un solo par de
+periodo 12 meses la estacionalidad salía no significativa, mientras el modelo categórico
+duplicaba el $R^2$. La causa es física y ya la habíamos anticipado en la Sección 8: el
+efecto Russell-McPherron predice máxima eficiencia cerca de **ambos** equinoccios, o sea
+una variación **semianual** con dos máximos al año.
+
+Ningún término de periodo 12 meses puede representar esa forma. Añadiendo el par de
+periodo 6 meses, cuatro armónicos alcanzan casi exactamente el $R^2$ de las once
+variables ficticias, con menos de la mitad de parámetros.
+
+Vale la pena señalar cómo apareció el error: no lo encontramos mirando el modelo, sino
+**comparándolo contra la especificación literal de la consigna**. La parsimonia es una
+virtud solo después de comprobar que no se está tirando señal.
 """)
 
 M(r"""

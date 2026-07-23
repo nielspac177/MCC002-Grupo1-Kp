@@ -199,6 +199,7 @@ def main() -> int:
     guardar_tabla(prop["tabla"], "proporciones_anuales")
     guardar_tabla(est["por_mes"], "estacionalidad_mensual")
     guardar_tabla(reg["modelo_fisico"]["ols"].tabla, "ols_coeficientes")
+    guardar_tabla(reg["modelo_mes_categorico"]["ols"].tabla, "ols_mes_categorico")
     guardar_tabla(reg["modelo_fisico"]["ols"].vif, "ols_vif")
     guardar_tabla(reg["modelo_fisico"]["supuestos"], "ols_supuestos")
     guardar_tabla(reg["con_persistencia"]["ols"].tabla, "ols_persistencia_coeficientes")
@@ -212,6 +213,8 @@ def main() -> int:
     guardar_tabla(pd.DataFrame([
         reg["modelo_fisico"]["prueba_conjunta_solar"],
         reg["modelo_fisico"]["prueba_conjunta_estacional"],
+        reg["modelo_fisico"]["prueba_conjunta_anual"],
+        reg["modelo_fisico"]["prueba_conjunta_semianual"],
         reg["con_persistencia"]["prueba_conjunta_persistencia"],
         reg["con_persistencia"]["prueba_conjunta_bartels"],
     ]).assign(variables=lambda d: d["variables"].apply(", ".join)),
@@ -258,6 +261,9 @@ def main() -> int:
         "pruebas_conjuntas": {
             "solar": reg["modelo_fisico"]["prueba_conjunta_solar"],
             "estacional": reg["modelo_fisico"]["prueba_conjunta_estacional"],
+            "estacional_anual": reg["modelo_fisico"]["prueba_conjunta_anual"],
+            "estacional_semianual": reg["modelo_fisico"]["prueba_conjunta_semianual"],
+            "mes_categorico": reg["modelo_mes_categorico"]["comparacion"],
             "persistencia": reg["con_persistencia"]["prueba_conjunta_persistencia"],
             "bartels": reg["con_persistencia"]["prueba_conjunta_bartels"],
         },
@@ -334,6 +340,8 @@ def escribir_macros_latex(salida, central, prop, bay, mcmc, val, reg, mk, ajuste
         "MediaIntermedio": fmt(
             float(desc["por_fase"].set_index("fase").loc["intermedio", "media"]), 3),
         # intervalos
+        "WaldInf": fmt(g["wald"].inferior * 100, 3),
+        "WaldSup": fmt(g["wald"].superior * 100, 3),
         "WilsonInf": fmt(g["wilson"].inferior * 100, 3),
         "WilsonSup": fmt(g["wilson"].superior * 100, 3),
         "WilsonEffInf": fmt(g["wilson_efectivo"].inferior * 100, 3),
@@ -433,6 +441,17 @@ def escribir_macros_latex(salida, central, prop, bay, mcmc, val, reg, mk, ajuste
             reg["modelo_fisico"]["prueba_conjunta_estacional"]["estadistico_F"], 2),
         "PConjuntaEstacional": fmt(
             reg["modelo_fisico"]["prueba_conjunta_estacional"]["p_valor"], 3),
+        "FConjuntaAnual": fmt(
+            reg["modelo_fisico"]["prueba_conjunta_anual"]["estadistico_F"], 2),
+        "PConjuntaAnual": fmt(
+            reg["modelo_fisico"]["prueba_conjunta_anual"]["p_valor"], 3),
+        "FConjuntaSemianual": fmt(
+            reg["modelo_fisico"]["prueba_conjunta_semianual"]["estadistico_F"], 2),
+        "PConjuntaSemianual": f"{reg['modelo_fisico']['prueba_conjunta_semianual']['p_valor']:.1e}",
+        "OLSRMesCategorico": fmt(
+            reg["modelo_mes_categorico"]["comparacion"]["R2_mes_categorico"], 4),
+        "ParametrosMesCategorico": str(
+            reg["modelo_mes_categorico"]["comparacion"]["parametros_mes_categorico"]),
         "PConjuntaBartels": fmt(
             reg["con_persistencia"]["prueba_conjunta_bartels"]["p_valor"], 3),
         "PlanitudRezagos": fmt(reg["planitud_curva_rezagos"], 4),

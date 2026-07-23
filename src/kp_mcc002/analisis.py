@@ -325,7 +325,7 @@ def bloque_regresion(dia: pd.DataFrame, semilla: int = SEMILLA) -> dict:
     resultados = {}
     for etiqueta, k in [("modelo_fisico", REZAGO_FISICO), ("modelo_optimo", rezago_optimo)]:
         d = df.rename(columns=_renombrar(k))
-        x = [f"SN_rez{k}", f"F107_rez{k}", "mes_sin", "mes_cos"]
+        x = [f"SN_rez{k}", f"F107_rez{k}", "mes_sin", "mes_cos", "semi_sin", "semi_cos"]
         ols = regresion.ajustar_ols(d, "Kp_max", x)
         cv = regresion.validacion_cruzada(d, "Kp_max", x, k=5, semilla=semilla,
                                           gap=14, columna_persistencia="Kp_max_rez1")
@@ -336,8 +336,32 @@ def bloque_regresion(dia: pd.DataFrame, semilla: int = SEMILLA) -> dict:
             # Con VIF ~ 7 entre SN y F10.7, los coeficientes individuales no son
             # interpretables por separado. La pregunta con sentido es conjunta.
             "prueba_conjunta_solar": regresion.prueba_conjunta(ols, [f"SN_rez{k}", f"F107_rez{k}"]),
-            "prueba_conjunta_estacional": regresion.prueba_conjunta(ols, ["mes_sin", "mes_cos"]),
+            "prueba_conjunta_estacional": regresion.prueba_conjunta(
+                ols, ["mes_sin", "mes_cos", "semi_sin", "semi_cos"]),
+            "prueba_conjunta_anual": regresion.prueba_conjunta(ols, ["mes_sin", "mes_cos"]),
+            "prueba_conjunta_semianual": regresion.prueba_conjunta(ols, ["semi_sin", "semi_cos"]),
         }
+
+    # La consigna escribe literalmente "Kp ~ sunspot + F10.7 + mes". Nuestro
+    # modelo principal sustituye `mes` por el par (sen, cos) de periodo 12, y esa
+    # sustitucion hay que justificarla con datos, no solo con un argumento. Aqui
+    # se ajusta la especificacion literal, con el mes como factor de 11 variables
+    # ficticias, para comprobar que la version parsimoniosa no pierde nada.
+    d_mes = df.rename(columns=_renombrar(REZAGO_FISICO)).copy()
+    ficticias = pd.get_dummies(d_mes["mes"], prefix="mes", drop_first=True).astype(float)
+    d_mes = pd.concat([d_mes, ficticias], axis=1)
+    x_mes = ([f"SN_rez{REZAGO_FISICO}", f"F107_rez{REZAGO_FISICO}"]
+             + list(ficticias.columns))
+    ols_mes = regresion.ajustar_ols(d_mes, "Kp_max", x_mes)
+    comparacion_mes = {
+        "R2_armonicos": resultados["modelo_fisico"]["ols"].r2,
+        "R2_mes_categorico": ols_mes.r2,
+        "R2_ajustado_armonicos": resultados["modelo_fisico"]["ols"].r2_ajustado,
+        "R2_ajustado_mes_categorico": ols_mes.r2_ajustado,
+        "parametros_armonicos": 2,
+        "parametros_mes_categorico": int(len(ficticias.columns)),
+        "prueba_conjunta_mes": regresion.prueba_conjunta(ols_mes, list(ficticias.columns)),
+    }
 
     # Modelo ampliado: persistencia + recurrencia de 27 dias (rotacion de Bartels).
     # La curva de rezagos y la matriz de Markov senalan ambas estructuras; seria
@@ -348,7 +372,8 @@ def bloque_regresion(dia: pd.DataFrame, semilla: int = SEMILLA) -> dict:
     d["bartels_cos"] = np.cos(2 * np.pi * d["dB"] / 27.0)
     x_pers = ["Kp_max_rez1", "Kp_max_rez27", "Kp_max_media7",
               f"SN_rez{REZAGO_FISICO}", f"F107_rez{REZAGO_FISICO}",
-              "mes_sin", "mes_cos", "bartels_sin", "bartels_cos"]
+              "mes_sin", "mes_cos", "semi_sin", "semi_cos",
+              "bartels_sin", "bartels_cos"]
     ols_pers = regresion.ajustar_ols(d, "Kp_max", x_pers)
     cv_pers = regresion.validacion_cruzada(d, "Kp_max", x_pers, k=5, semilla=semilla,
                                            gap=14, columna_persistencia="Kp_max_rez1")
@@ -358,6 +383,8 @@ def bloque_regresion(dia: pd.DataFrame, semilla: int = SEMILLA) -> dict:
         "rezago_optimo": rezago_optimo,
         "rezago_fisico": REZAGO_FISICO,
         "planitud_curva_rezagos": planitud,
+        "modelo_mes_categorico": {"ols": ols_mes, "variables": x_mes,
+                                  "comparacion": comparacion_mes},
         **resultados,
         "con_persistencia": {
             "ols": ols_pers, "variables": x_pers, "cv": cv_pers,

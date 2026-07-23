@@ -99,8 +99,17 @@ def panel_diario(anio_inicio: int = ANIO_INICIO, anio_fin: int = ANIO_FIN) -> pd
     df["Kp_max"] = df[COLUMNAS_KP].max(axis=1)
     df["Kp_med"] = df[COLUMNAS_KP].mean(axis=1)
     df["n_tormenta"] = (df[COLUMNAS_KP] >= UMBRAL_TORMENTA).sum(axis=1)
+    # Estacionalidad en armonicos. El par de periodo 12 meses captura una
+    # variacion anual (un maximo y un minimo al ano). El de periodo 6 meses
+    # captura una variacion SEMIANUAL, con dos maximos: es la forma que predice
+    # el efecto Russell-McPherron, segun el cual el acoplamiento entre el viento
+    # solar y la magnetosfera es maximo cerca de ambos equinoccios. Sin el
+    # segundo par, ningun modelo lineal puede representar ese patron, por muchos
+    # terminos anuales que se le agreguen.
     df["mes_sin"] = np.sin(2 * np.pi * df["mes"] / 12)
     df["mes_cos"] = np.cos(2 * np.pi * df["mes"] / 12)
+    df["semi_sin"] = np.sin(4 * np.pi * df["mes"] / 12)
+    df["semi_cos"] = np.cos(4 * np.pi * df["mes"] / 12)
     return df.sort_values("fecha").reset_index(drop=True)
 
 
