@@ -1,4 +1,4 @@
-# Declaración de uso de IA
+# Declaración de uso de herramientas de inteligencia artificial
 
 **Grupo:** 1 — Clima espacial y geomagnetismo
 **Curso:** MCC002 — Probabilidad y Estadística Computacional
@@ -6,40 +6,50 @@
 
 | Herramienta | Propósito | Sección | Nivel de uso |
 |---|---|---|---|
-| Claude (Anthropic) | Depuración de código Python, sugerencias de redacción en español, revisión adversarial del análisis estadístico | Todas | Asistencia bajo control del grupo |
+| Claude (Anthropic) | Depuración de código Python, sugerencias de redacción en español y revisión adversarial del análisis estadístico | Todas | Asistencia bajo control del grupo |
 
-## Detalle del uso
+## Alcance del uso
 
-**Lo que la herramienta hizo.** Ayudó a depurar el código del paquete `src/kp_mcc002`,
-a redactar y pulir la prosa del informe y del notebook, y —de forma central— a someter
-el análisis a una **revisión adversarial**: se le pidió explícitamente que buscara
-errores estadísticos en el trabajo, no que lo elogiara. Esa revisión encontró defectos
-reales que fueron corregidos y quedaron cubiertos por pruebas de regresión en
-`tests/test_correcciones_revision.py`:
+La herramienta intervino en tres tareas. Contribuyó a la depuración del código del
+paquete `src/kp_mcc002`, a la revisión de la redacción del informe y del notebook, y,
+de manera central, a someter el análisis a una revisión adversarial: se le solicitó de
+forma explícita que localizara errores estadísticos en el trabajo, no que valorara su
+calidad.
 
-- el truncamiento silencioso del tiempo de autocorrelación integrado, que subestimaba
-  tau y por lo tanto exageraba la significancia corregida;
-- un término jacobiano contado dos veces en la log-posterior de la Gamma;
-- un largo de bloque insuficiente en el bootstrap;
-- el tratamiento de las fases del ciclo como series contiguas cuando no lo son;
-- una cifra del informe calculada como 14 × 365, ignorando los años bisiestos.
+Esa revisión identificó defectos que fueron corregidos y que quedaron cubiertos por
+pruebas de regresión en `tests/test_correcciones_revision.py`. Los defectos fueron los
+siguientes: el truncamiento silencioso del tiempo de autocorrelación integrado, que
+subestimaba el parámetro τ y en consecuencia exageraba la significancia corregida; un
+término jacobiano contabilizado dos veces en la log-posterior de la distribución Gamma;
+un largo de bloque insuficiente en el bootstrap; el tratamiento de las fases del ciclo
+solar como series temporalmente contiguas cuando no lo son; una cifra del informe
+calculada como 14 × 365, que ignoraba los años bisiestos del periodo; y una
+especificación de la estacionalidad restringida a armónicos anuales, cuando el efecto
+Russell-McPherron es de periodo semianual.
 
-**Lo que hizo el grupo.** El diseño estadístico —qué preguntas hacer, qué métodos
-aplicar, cómo definir las fases del ciclo, qué supuestos son defendibles y cuáles no—,
-la interpretación de los resultados y todas las conclusiones son responsabilidad del
-grupo. Ninguna sección se incorporó sin ser leída, entendida y verificada.
+## Responsabilidad del grupo
 
-**Verificación.** Cada afirmación cuantitativa del informe proviene de código ejecutable
-y verificable: 91 pruebas unitarias comparan las implementaciones propias contra
-implementaciones de referencia (`statsmodels`, `scipy`) o contra resultados analíticos
-conocidos. El muestreador Metropolis-Hastings se valida contra una posterior conjugada
-con fórmula cerrada, con error relativo del orden de 1e-5.
+El diseño estadístico del trabajo corresponde íntegramente al grupo. Ello comprende la
+formulación de las preguntas, la elección de los métodos, la definición de las fases del
+ciclo solar y el juicio sobre qué supuestos resultan defendibles. La interpretación de
+los resultados y la totalidad de las conclusiones son asimismo responsabilidad del
+grupo. Ninguna sección se incorporó al trabajo sin haber sido leída, comprendida y
+verificada.
+
+## Verificación
+
+Toda afirmación cuantitativa del informe procede de código ejecutable y verificable. Las
+91 pruebas unitarias del proyecto comparan las implementaciones propias contra
+implementaciones de referencia de `statsmodels` y `scipy`, o bien contra resultados
+analíticos conocidos. El muestreador de Metropolis-Hastings se valida frente a una
+distribución posterior conjugada de forma cerrada, con un error relativo del orden de
+10⁻⁵.
 
 ## Declaración
 
-Declaramos que entendemos plenamente todo el contenido del informe y del notebook,
-incluido el análisis bayesiano y el código del sampler Metropolis-Hastings, y que somos
-capaces de explicar cualquier parte del trabajo durante la sustentación oral.
+Declaramos que comprendemos plenamente el contenido del informe y del notebook, incluido
+el análisis bayesiano y el código del muestreador de Metropolis-Hastings, y que estamos
+en condiciones de explicar cualquier parte del trabajo durante la sustentación oral.
 
 Firmas: ______________________  ______________________  ______________________
 

@@ -98,31 +98,34 @@ David Saúl Quispe Calloapaza\par}
 
 % ---------------------------------------------------------------------
 \begin{caja}{Resumen}
-Analizamos \NTrihorario{} observaciones trihorarias del índice geomagnético
-$\Kp$ (GFZ Potsdam, 2010--2023) para determinar si la actividad geomagnética es
-significativamente más severa durante los máximos del ciclo solar. La respuesta
-es afirmativa pero exige tres matices que constituyen el aporte del trabajo.
+Se analizaron \NTrihorario{} observaciones trihorarias del índice geomagnético
+$\Kp$ (GFZ Potsdam, 2010--2023) con el fin de determinar si la actividad
+geomagnética resulta significativamente más severa durante los máximos del ciclo
+solar. La respuesta es afirmativa, si bien admite tres precisiones que constituyen
+el aporte del trabajo.
 
-\textbf{Primero}, el efecto es real y modesto: la tasa de tormentas
-($\Kp \geq 5$) pasa de \TasaMinimo\pc{} en la fase de mínimo a \TasaMaximo\pc{} en
-la de máximo (razón \RazonTasas$\times$), con dominancia estocástica completa,
-$d$ de Cohen $=\DCohen$ y $P(p_{\max} > p_{\min} \mid \text{datos}) =
-\ProbMaxMayorMin$. \textbf{Segundo}, el número de manchas no ordena la severidad
-dentro del ciclo: la fase intermedia (descendente) registra el $\Kp$ medio más
-alto (\MediaIntermedio{} frente a \MediaMaximo{} en el máximo).
-\textbf{Tercero}, la serie está fuertemente autocorrelacionada --- el tiempo de
-memoria integrado es de \HorasMemoriaKp{} horas ---, de modo que el tamaño de
-muestra efectivo es \NEfectivoTormenta{} y no \NTrihorario. Ignorarlo
-subestimaría la incertidumbre por un factor de \FactorEnsanchamiento$\times$ y
-elevaría el estadístico de Welch de \TWelchEfectivo{} a \TWelch.
+La primera concierne a la magnitud del efecto, que es real pero moderada. La tasa
+de tormentas ($\Kp \geq 5$) asciende de \TasaMinimo\pc{} en la fase de mínimo a
+\TasaMaximo\pc{} en la de máximo, lo que supone un factor de \RazonTasas, con
+dominancia estocástica completa, una $d$ de Cohen de \DCohen{} y una probabilidad
+posterior $P(p_{\max} > p_{\min} \mid \text{datos})$ de \ProbMaxMayorMin. La
+segunda se refiere a la forma de la relación: el número de manchas solares no
+ordena la severidad dentro del ciclo, puesto que la fase intermedia registra el
+valor medio de $\Kp$ más alto (\MediaIntermedio{} frente a \MediaMaximo{} en la
+fase de máximo). La tercera atañe a la estructura de dependencia de la serie, cuyo
+tiempo de memoria integrado alcanza \HorasMemoriaKp{} horas, de manera que el
+tamaño de muestra efectivo es \NEfectivoTormenta{} y no \NTrihorario. Ignorar esa
+dependencia subestimaría la incertidumbre por un factor de
+\FactorEnsanchamiento{} y elevaría el estadístico de Welch de \TWelchEfectivo{} a
+\TWelch.
 
-El análisis bayesiano Beta-Binomial conjugado entrega
-$\mathrm{MAP} = \MAPEff\pc$ con intervalo creíble
-$[\CredibleEffInf, \CredibleEffSup]\pc$, prácticamente idéntico al intervalo de
-confianza corregido, como predice el teorema de Bernstein--von Mises. Un
-muestreador Metropolis--Hastings escrito desde cero, validado contra una
-posterior con forma cerrada (error relativo \ValidacionError), estima la
-distribución de la severidad de las tormentas.
+El análisis bayesiano Beta-Binomial conjugado proporciona una estimación máximo a
+posteriori de \MAPEff\pc{} con intervalo creíble
+$[\CredibleEffInf, \CredibleEffSup]\pc$, prácticamente coincidente con el
+intervalo de confianza corregido, según predice el teorema de Bernstein--von
+Mises. Un muestreador de Metropolis--Hastings implementado desde cero y validado
+frente a una distribución posterior de forma cerrada, con un error relativo de
+\ValidacionError, estima la distribución de la severidad de las tormentas.
 \end{caja}
 
 \vspace{0.4cm}
@@ -148,10 +151,11 @@ tormenta G1 o superior en la escala de NOAA, umbral a partir del cual hay riesgo
 operativo para satélites, redes eléctricas en alta latitud y navegación por
 satélite.
 
-La intuición dominante --- y la base de buena parte de la planificación
-operativa --- es que la actividad geomagnética sigue al ciclo solar de once
-años: más manchas solares, más tormentas. Esa intuición es correcta en promedio
-pero incompleta, y la diferencia importa para quien planifica.
+La expectativa habitual, sobre la que descansa buena parte de la planificación
+operativa, es que la actividad geomagnética sigue al ciclo solar de once años, de
+modo que un mayor número de manchas solares se traduciría en un mayor número de
+tormentas. Esa expectativa se cumple en promedio, pero resulta incompleta, y la
+discrepancia tiene consecuencias prácticas.
 
 \begin{cajaClave}{Pregunta central}
 ¿Existe evidencia estadística de que el índice $\Kp$ es significativamente más
@@ -159,17 +163,14 @@ severo durante los máximos del ciclo solar que durante los mínimos, y cómo se
 distribuye $\Kp$ condicional al ciclo?
 \end{cajaClave}
 
-\noindent Cinco preguntas secundarias completan el trabajo:
-
-\begin{enumerate}[leftmargin=*,itemsep=1pt]
-\item ¿Qué distribución (Gamma, Lognormal, Weibull) ajusta mejor $\Kp$ en
-      régimen de tormenta ($\Kp \geq 5$)?
-\item ¿Cuál es la proporción anual de intervalos con tormenta y su intervalo de
-      confianza al 95\pc?
-\item ¿Hay diferencia significativa de $\Kp$ entre verano e invierno boreales?
-\item ¿Puede predecirse $\Kp$ a partir de variables solares retardadas?
-\item ¿Se justifica modelar $\Kp$ con una cadena de Markov de bajo orden?
-\end{enumerate}
+\noindent Cinco preguntas secundarias completan el trabajo. La primera indaga qué
+familia de distribuciones, entre la Gamma, la Lognormal y la Weibull, describe
+mejor el índice en régimen de tormenta ($\Kp \geq 5$). La segunda estima la
+proporción anual de intervalos con tormenta junto con su intervalo de confianza al
+95\pc. La tercera contrasta si existe diferencia significativa de $\Kp$ entre el
+verano y el invierno boreales. La cuarta examina si el índice puede predecirse a
+partir de variables solares retardadas. La quinta evalúa si se justifica modelar
+la serie mediante una cadena de Markov de bajo orden.
 
 \subsection{Estructura del trabajo}
 
@@ -221,15 +222,17 @@ puede construirse con los mismos datos que va a actualizar.
 
 \subsection{Las dos granularidades}
 
-\begin{caja}{La confusión que hay que evitar desde el principio}
-$\Kp$ es \textbf{trihorario} (8 valores por día, \NTrihorario{} en total);
-SN y F10.7 son \textbf{diarios} (\NDiario{} valores). Unirlos por fecha sin
-cuidado replica cada valor solar ocho veces: el tamaño de muestra aparente se
-multiplica por ocho y los errores estándar caen por $\sqrt{8} \approx 2.8$ sin
-que exista información nueva.
+\begin{caja}{Consecuencia de unir series de distinta granularidad}
+El índice $\Kp$ tiene resolución trihoraria, con ocho valores por día y
+\NTrihorario{} en total, mientras que SN y F10.7 son diarios, con \NDiario{}
+valores. Unir ambas fuentes por fecha sin las debidas precauciones replica ocho
+veces cada valor solar, con lo que el tamaño de muestra aparente se multiplica por
+ocho y los errores estándar disminuyen por un factor $\sqrt{8} \approx 2.8$ sin
+que medie información adicional.
 
-Por eso las proporciones de tormenta se calculan sobre el panel trihorario y la
-regresión se ajusta sobre el diario, con $\Kp_{\max}$ del día como respuesta.
+Por esa razón, las proporciones de tormenta se calculan sobre el panel trihorario
+y la regresión se ajusta sobre el panel diario, tomando como respuesta el valor
+máximo de $\Kp$ de cada jornada.
 \end{caja}
 
 % =====================================================================
@@ -259,16 +262,16 @@ regresión se ajusta sobre el diario, con $\Kp_{\max}$ del día como respuesta.
 \end{center}
 
 \medskip
-\noindent\textbf{Unidades.} $\Kp$ es adimensional y cuasi-logarítmico: promediar
+\noindent\emph{Unidades.} El índice $\Kp$ es adimensional y cuasi-logarítmico: promediar
 $\Kp$ \emph{no} es promediar perturbación magnética. Para magnitud física
 corresponde \texttt{ap} (nT). Una s.f.u.\ equivale a
 $10^{-22}\,\mathrm{W\,m^{-2}\,Hz^{-1}}$.
 
 \medskip
-\noindent\textbf{Advertencia sobre \texttt{SN\_suave}.} El suavizado a 13 meses
+\noindent\emph{Advertencia sobre \texttt{SN\_suave}.} El suavizado a 13 meses
 es centrado, o sea usa hasta seis meses de información posterior. Para
 clasificar retrospectivamente la fase de un periodo histórico eso es correcto y
-es la norma del SIDC, pero la variable \textbf{no debe entrar como predictor} en
+es la norma del SIDC, si bien la variable no debe incorporarse como predictor en
 ningún modelo de pronóstico. Queda marcada como tal en
 \texttt{data/DICCIONARIO.md} y está excluida de la matriz de diseño de la
 regresión.
@@ -279,9 +282,9 @@ regresión.
 Este dataset está curado en origen, de modo que la limpieza no consiste en tapar
 huecos sino en localizar el artefacto que sí existe.
 
-\subsection{El caso del 7 de marzo de 2011}
+\subsection{Ráfagas de radio en la serie F10.7}
 
-Ese día el flujo solar F10.7 registra \textbf{924.4 s.f.u.}, cuando el rango
+Ese día el flujo solar F10.7 registra un valor de 924.4 s.f.u., cuando el rango
 típico de fondo va de 64 a 300. No es un error de transcripción: F10.7 se mide
 una sola vez al día, al mediodía local de Penticton, y ese día una fulguración
 emitió una ráfaga de radio justo en el instante de la medición. El valor es real
@@ -292,17 +295,18 @@ día cuyo valor se aparta más de 50 s.f.u.\ de la mediana de su ventana de
 $\pm 3$ días. La mediana resiste al propio valor anómalo, cosa que la media no
 haría. Nueve días quedan marcados (0.18\pc{} de la ventana).
 
-\subsection{Lo que no se hizo, y por qué}
+\subsection{Procedimientos deliberadamente omitidos}
 
-\begin{enumerate}[leftmargin=*,itemsep=2pt]
-\item \textbf{No se imputó $\Kp$.} No falta ningún valor. Si faltara, inventar
-      actividad geomagnética contaminaría la variable de interés.
-\item \textbf{No se eliminaron los $\Kp$ altos como atípicos.} Las tormentas
-      \emph{son} la cola que este trabajo estudia; un filtro de valores extremos
-      borraría el fenómeno.
-\item \textbf{No se rellenaron los 8 días sin F10.7.} Quedan como \texttt{NaN} y
-      la regresión los descarta por lista, lo que se reporta.
-\end{enumerate}
+Tres operaciones habituales de preprocesamiento se descartaron por razones
+sustantivas. No se imputó ningún valor de $\Kp$, en primer lugar porque la serie
+definitiva está completa en la ventana de estudio y, en segundo lugar, porque
+imputar actividad geomagnética contaminaría precisamente la variable de interés.
+Tampoco se eliminaron los valores altos de $\Kp$ mediante filtros de datos
+atípicos: las tormentas constituyen la cola de la distribución que este trabajo se
+propone estudiar, de modo que un filtro de extremos suprimiría el fenómeno mismo.
+Por último, los ocho días sin medición de F10.7 se conservaron como valores
+faltantes; la regresión los descarta por lista y su número se reporta de forma
+explícita.
 
 \subsection{Verificación cruzada}
 
@@ -325,25 +329,26 @@ bajo, pero el pico de manchas de 2014 no coincide con el pico de actividad
 geomagnética.}
 \end{figure}
 
-\subsection{La decisión que define el trabajo}
+\subsection{Definición operativa de la fase del ciclo}
 
-Antes de calcular nada hay que decidir qué día pertenece a qué fase, y esa
-decisión puede fabricar el resultado. La regla se fijó \textbf{antes} de mirar
-$\Kp$ y usa \textbf{solo} información solar:
+Antes de emprender cualquier cálculo resulta necesario asignar cada día a una fase
+del ciclo, y esa asignación puede condicionar el resultado que después se mide. La
+regla quedó fijada antes de examinar los valores de $\Kp$ y emplea únicamente
+información solar.
 
-\begin{enumerate}[leftmargin=*,itemsep=1pt]
-\item Promediar SN por mes calendario.
-\item Suavizar con la media móvil de 13 meses del SIDC, que da medio peso a los
-      extremos:
-      \[
-      R_s(m) = \frac{1}{12}\Big[\tfrac{1}{2}R(m-6) + \textstyle\sum_{k=-5}^{5} R(m+k)
-      + \tfrac{1}{2}R(m+6)\Big].
-      \]
-      El medio peso existe porque 13 meses no parte el ciclo en dos mitades
-      simétricas; sin él, el suavizado introduciría un desfase.
-\item Clasificar los meses por terciles de $R_s$: tercil superior $=$ máximo,
-      tercil inferior $=$ mínimo. Resultan 56 meses en cada fase.
-\end{enumerate}
+El procedimiento consta de tres pasos. Se promedia primero el número de manchas
+solares por mes calendario. La serie mensual resultante se suaviza a continuación
+mediante la media móvil de trece meses del SIDC, que asigna medio peso a los
+valores extremos de la ventana,
+\[
+R_s(m) = \frac{1}{12}\Big[\tfrac{1}{2}R(m-6) + \textstyle\sum_{k=-5}^{5} R(m+k)
++ \tfrac{1}{2}R(m+6)\Big].
+\]
+La ponderación reducida en los bordes obedece a que una ventana de trece meses no
+divide el ciclo en dos mitades simétricas; sin ella, el suavizado introduciría un
+desfase sistemático. Por último, los meses se clasifican según los terciles de
+$R_s$, de manera que el tercil superior corresponde a la fase de máximo y el
+inferior a la de mínimo. La partición asigna 56 meses a cada fase.
 
 Los terciles se calculan sobre SN, nunca sobre $\Kp$: la clasificación no puede
 contaminarse con el desenlace que se quiere medir. Como verificación de
@@ -363,12 +368,13 @@ alcanzan su máxima efectividad geomagnética en la fase descendente del ciclo.}
 % =====================================================================
 \section{Estadística descriptiva}
 
-\subsection{El número que condiciona todo lo demás}
+\subsection{Dependencia temporal de la serie}
 
-$\Kp$ es asimétrico a la derecha, lo que ya desaconseja la normal para la cola.
-Pero el hallazgo estructural es otro: \textbf{la serie tiene memoria}.
+La distribución de $\Kp$ presenta asimetría positiva, circunstancia que ya
+desaconseja recurrir a la distribución normal para describir su cola. El hallazgo
+de mayor alcance, sin embargo, concierne a la estructura temporal de la serie.
 
-\begin{cajaClave}{Autocorrelación: el hilo conductor del trabajo}
+\begin{cajaClave}{Autocorrelación y tamaño de muestra efectivo}
 El tiempo de autocorrelación integrado, estimado con la secuencia inicial
 positiva de Geyer,
 \[
@@ -380,32 +386,35 @@ muestra efectivo $n_{\text{eff}} = n/\tau$ es \NEfectivoTormenta{} para el
 indicador de tormenta, frente a $n = \NTrihorario$.
 
 \medskip
-Hay cuatro veces menos información de la que sugiere el conteo de filas. Todo
-método que suponga independencia --- Wilson, bootstrap iid, $t$ de Welch, la
-binomial del modelo bayesiano --- subestima la incertidumbre. De aquí en
-adelante, cada procedimiento clásico va acompañado de su versión corregida, y la
-comparación entre ambos es parte del resultado.
+La muestra contiene, por tanto, alrededor de cuatro veces menos información de la
+que sugiere el número de filas. Todo procedimiento que presuponga independencia,
+sea el intervalo de Wilson, el bootstrap ordinario, la prueba $t$ de Welch o la
+verosimilitud binomial del modelo bayesiano, subestima en consecuencia la
+incertidumbre. En lo que sigue, cada procedimiento clásico se acompaña de su
+versión corregida, y el contraste entre ambas versiones forma parte de los
+resultados.
 \end{cajaClave}
 
 \subsection{Descriptivos por año}
 
 \begin{table}[htbp]\centering\scriptsize
 \caption{Estadística descriptiva de $\Kp$ por año: posición, dispersión y forma.
-Se reportan asimetría y curtosis porque son el argumento cuantitativo de por qué
-no usamos la normal: la asimetría positiva marcada indica cola derecha larga, que
-es justamente el régimen de tormenta que interesa.}
+Se reportan la asimetría y la curtosis por constituir el fundamento cuantitativo
+de la decisión de no emplear la distribución normal, dado que una asimetría
+positiva marcada indica una cola derecha larga, que corresponde al régimen de
+tormenta objeto de estudio.}
 \input{../resultados/tablas/descriptivos_por_anio.tex}
 \end{table}
 
-\subsection{Un detalle de implementación que cambia las cifras}
+\subsection{Cálculo de $\tau$ sobre tramos temporalmente contiguos}
 
-Las fases del ciclo solar \textbf{no son intervalos de tiempo contiguos}: la fase
-de máximo son \TramosMaximo{} tramos separados por hasta siete años y la de
-mínimo, \TramosMinimo{}. Concatenarlos y calcular la autocorrelación sobre la
-serie resultante mide el salto de nivel entre tramos, no la memoria física de las
-tormentas, e infla $\tau$ (de \TauMaximo{} a 78 en la fase de máximo). Por eso
-$\tau$ y los bloques del bootstrap se calculan \emph{dentro} de cada tramo
-contiguo.
+Las fases del ciclo solar no constituyen intervalos de tiempo contiguos: la fase
+de máximo comprende \TramosMaximo{} tramos separados entre sí por hasta siete
+años, y la de mínimo, \TramosMinimo. Concatenar esos tramos y estimar la
+autocorrelación sobre la serie resultante mide el salto de nivel entre tramos y no
+la memoria física de las tormentas, con lo que $\tau$ se infla de \TauMaximo{} a
+78 en la fase de máximo. Por esa razón, tanto $\tau$ como los bloques del
+bootstrap se calculan dentro de cada tramo contiguo.
 
 % =====================================================================
 \section{Visualizaciones}
@@ -419,7 +428,7 @@ ninguna depende únicamente del color para transmitir su mensaje.
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{fig03_condicional.pdf}
 \caption{Distribución de $\Kp$ condicional a la fase, en tres lenguajes. La
-acumulada del panel central muestra \textbf{dominancia estocástica}: la curva del
+acumulada del panel central evidencia dominancia estocástica: la curva del
 máximo está enteramente por debajo de la del mínimo, o sea $P(\Kp > k)$ es mayor
 en el máximo para todo umbral $k$. No es solo la cola la que se mueve; la
 distribución entera se desplaza.}
@@ -512,19 +521,22 @@ IC 95\pc{} de la diferencia (bloques) & \multicolumn{2}{c}{$[\ICDifInf, \ICDifSu
 \end{tabular}
 \end{table}
 
-\begin{caja}{Cómo leer estos números}
-El $p$-valor de Mann--Whitney es del orden de $10^{-97}$. \textbf{Ese número no
-debe creerse literalmente}: supone independencia entre intervalos, y la
-Sección~6 mostró que no la hay. La corrección por $n_{\text{eff}}$ revela la
-magnitud del espejismo: el estadístico $t$ cae de \TWelch{} a \TWelchEfectivo.
-La diferencia sigue siendo significativa --- el intervalo por bloques excluye el
-cero con holgura --- pero pasa de ``imposible por azar'' a ``sólida''.
+\begin{caja}{Interpretación de los estadísticos}
+El valor $p$ de la prueba de Mann--Whitney es del orden de $10^{-97}$. Esa cifra no
+admite una lectura literal, puesto que presupone independencia entre intervalos y
+la Sección~6 estableció que tal supuesto no se cumple. La corrección por
+$n_{\text{eff}}$ permite dimensionar la discrepancia: el estadístico $t$ desciende
+de \TWelch{} a \TWelchEfectivo. La diferencia conserva su significancia, dado que
+el intervalo construido por bloques excluye el cero con holgura, si bien la fuerza
+de la evidencia resulta considerablemente menor que la que sugiere el cálculo
+ingenuo.
 
-Y el efecto es \textbf{pequeño}. La probabilidad de que un intervalo tomado al
-azar en el máximo supere a uno del mínimo es \ProbEstrictaMayor, no 0.90. Un
-detalle técnico: la cantidad $U/(n_x n_y) = \DominanciaComun$ que suele
-reportarse \emph{no} es $P(X > Y)$ sino $P(X>Y) + \tfrac{1}{2}P(X=Y)$, y con
-$\Kp$ discreto la masa de empates es \ProbEmpate.
+La magnitud del efecto es asimismo modesta. La probabilidad de que un intervalo
+tomado al azar en la fase de máximo supere a otro de la fase de mínimo asciende a
+\ProbEstrictaMayor. Conviene precisar en este punto que la cantidad
+$U/(n_x n_y) = \DominanciaComun$, que suele reportarse como probabilidad de
+superioridad, corresponde en realidad a $P(X>Y) + \tfrac{1}{2}P(X=Y)$; dado el
+carácter discreto de $\Kp$, la masa de empates alcanza \ProbEmpate.
 \end{caja}
 
 \subsection{Robustez}
@@ -536,20 +548,23 @@ valor trihorario da el mismo signo y magnitud comparable.
 
 \subsection{Estacionalidad}
 
-La comparación verano/invierno boreal que pide la consigna es, en rigor, la
-pregunta menos informativa que se puede hacer sobre estacionalidad geomagnética:
-\textbf{ambas estaciones son solsticios}. El mecanismo físico conocido --- el
-efecto Russell--McPherron --- predice máxima eficiencia de acoplamiento cerca de
-los \emph{equinoccios}, por la geometría entre el campo interplanetario y el eje
-dipolar terrestre. Se reportan ambas comparaciones; la de equinoccios contra
-solsticios da un efecto mayor y coherente con el mecanismo. Una prueba de
-hipótesis sin hipótesis física detrás produce números, no conocimiento.
+La comparación entre el verano y el invierno boreales que solicita la consigna
+resulta, en rigor, poco informativa respecto de la estacionalidad geomagnética,
+por cuanto ambas estaciones corresponden a solsticios. El mecanismo físico
+establecido, conocido como efecto Russell--McPherron, predice que la eficiencia de
+acoplamiento entre el viento solar y la magnetosfera alcanza su máximo en las
+proximidades de los equinoccios, como consecuencia de la geometría relativa entre
+el campo magnético interplanetario y el eje dipolar terrestre. Se reportan ambas
+comparaciones; la que contrasta equinoccios con solsticios arroja un efecto de
+mayor magnitud y coherente con el mecanismo propuesto. El contraste ilustra que
+una prueba de hipótesis desprovista de una hipótesis física subyacente produce
+cifras, pero no necesariamente conocimiento.
 
-La regresión de la Sección~10 confirma este diagnóstico de forma independiente:
-los armónicos \emph{semianuales} son significativos ($F = \FConjuntaSemianual$,
-$p = \PConjuntaSemianual$) mientras los \emph{anuales} no lo son
-($p = \PConjuntaAnual$). La estacionalidad geomagnética existe, tiene periodo de
-seis meses y está donde la física decía que estaría.
+La regresión de la Sección~10 corrobora este diagnóstico de manera independiente.
+Los armónicos semianuales resultan significativos ($F = \FConjuntaSemianual$,
+$p = \PConjuntaSemianual$), mientras que los anuales no lo son
+($p = \PConjuntaAnual$). La estacionalidad geomagnética existe, posee un periodo
+de seis meses y se manifiesta donde la física predecía que habría de hacerlo.
 
 % =====================================================================
 \section{Modelo de regresión y diagnóstico}
@@ -564,14 +579,14 @@ seis meses y está donde la física decía que estaría.
 
 Tres decisiones de diseño: respuesta \emph{diaria} (para no replicar ocho veces
 cada regresor solar); estacionalidad en armónicos (para respetar la circularidad
-del calendario con pocos grados de libertad); y errores estándar \textbf{HAC} de
+del calendario con pocos grados de libertad); y errores estándar HAC de
 Newey--West con \RezagosHAC{} rezagos, porque los residuos están
 autocorrelacionados. Esta última es literalmente el ``error a evitar'' que
 menciona la consigna del grupo: la razón
 $\mathrm{SE_{HAC}}/\mathrm{SE_{OLS}}$ llega a \RazonSEMaxima, o sea los
 $p$-valores clásicos usaban un error estándar hasta un 40\pc{} menor que el real.
 
-\subsection{Por qué hay dos pares de armónicos, y no uno}
+\subsection{Especificación de la componente estacional}
 
 La consigna escribe la especificación como \texttt{Kp \textasciitilde{} sunspot +
 F10.7 + mes}. Sustituir \texttt{mes} por senos y cosenos es una decisión que hay
@@ -584,7 +599,7 @@ de armónicos de periodo 12 meses, la estacionalidad salía \emph{no significati
 ($F = \FConjuntaAnual$, $p = \PConjuntaAnual$) mientras el modelo categórico
 alcanzaba $R^2 = \OLSRMesCategorico$, más del doble. La causa es física: el
 efecto Russell--McPherron predice máxima eficiencia de acoplamiento cerca de
-\textbf{ambos} equinoccios, o sea una variación \textbf{semianual} con dos
+ambos equinoccios, esto es, una variación semianual con dos
 máximos por año. Ningún término de periodo 12 meses puede representar esa forma,
 por muchos que se agreguen.
 
@@ -605,7 +620,7 @@ armónicos \textbf{semianuales} $= 0$ & \FConjuntaSemianual & \PConjuntaSemianua
 Con cuatro armónicos el modelo alcanza $R^2 = \OLSR$, prácticamente lo mismo que
 las \ParametrosMesCategorico{} variables ficticias ($\OLSRMesCategorico$) con
 menos de la mitad de parámetros. La estacionalidad geomagnética es
-\textbf{semianual}, y la parametrización parsimoniosa la captura por completo.
+semianual, y la parametrización parsimoniosa la recoge en su totalidad.
 
 \subsection{Selección del rezago}
 
@@ -620,20 +635,20 @@ El rezago que maximiza la correlación es \RezagoOptimo{} días. Elegirlo mirand
 los datos y luego reportar su $p$-valor como si hubiera sido fijado de antemano
 es selección post hoc e infla la significancia; por eso el modelo principal usa
 un rezago fijado por física (2 días) y el óptimo se reporta solo como robustez.
-Con todo, conviene la honestidad de señalar que \textbf{la curva es casi plana}
+Conviene señalar, no obstante, que la curva es prácticamente plana
 entre 0 y 3 días (rango de variación \PlanitudRezagos): los datos no resuelven el
 rezago, y la coincidencia con el valor físico no debe presentarse como
 confirmación.
 
-\subsection{Colinealidad: por qué no se leen los coeficientes por separado}
+\subsection{Colinealidad entre los regresores solares}
 
 El VIF entre SN y F10.7 es \VIFMaximo. Con dos regresores casi colineales el
 modelo no puede repartir el crédito, y los coeficientes individuales salen
 inestables: el de SN con $p = 0.996$ y el de F10.7 con $p = 0.004$. Concluir de
-ahí que ``el flujo de radio predice y las manchas no'' sería \textbf{falso}. La
+ahí que el flujo de radio predice la actividad y las manchas no sería incorrecto. La
 pregunta bien planteada es conjunta, y la responde una prueba de Wald con
 covarianza HAC: $F = \FConjuntaSolar$, $p = \PConjuntaSolar$. Conjuntamente los
-índices solares \textbf{sí} aportan, aunque el modelo no pueda decir cuál de los
+índices solares aportan conjuntamente, aunque el modelo no permita discernir cuál de los
 dos lo hace.
 
 \subsection{Diagnóstico}
@@ -651,7 +666,7 @@ $p$-valor. El estadístico de Durbin--Watson, \DurbinWatson, está muy lejos de 
 autocorrelación positiva fuerte en los residuos, que es la confirmación de que
 los errores HAC no eran opcionales.
 
-\subsection{Validación cruzada, y por qué se reportan dos esquemas}
+\subsection{Validación cruzada bajo dos esquemas de partición}
 
 \begin{table}[htbp]\centering\small
 \caption{Validación cruzada con $k=5$. El K-fold aleatorio es el que pide la
@@ -668,28 +683,34 @@ TimeSeriesSplit (gap 14 d) & \RMSETemporal & \RdosTemporal & media: \RMSEBaselin
 \end{tabular}
 \end{table}
 
-\begin{cajaClave}{El resultado incómodo, dicho sin maquillaje}
-El modelo solar explica el 2\pc{} de la varianza ($R^2 = \OLSR$) y su $R^2$ fuera
-de muestra con validación temporal es \textbf{negativo} (\RdosTemporal): peor que
-predecir siempre la media. El K-fold aleatorio da un número optimista porque
-entrena con días posteriores y evalúa en días anteriores, lo que en una serie
-autocorrelacionada es fuga de información desde el futuro.
+\begin{cajaClave}{Capacidad predictiva del modelo solar}
+El modelo construido sobre índices solares explica el 4\pc{} de la varianza
+($R^2 = \OLSR$), y su coeficiente de determinación fuera de muestra bajo
+validación temporal resulta negativo (\RdosTemporal), lo que indica un desempeño
+inferior al de predecir sistemáticamente la media. La partición aleatoria por
+k-fold arroja una cifra optimista porque entrena el modelo con días posteriores y
+lo evalúa sobre días anteriores, procedimiento que en una serie autocorrelacionada
+introduce información del futuro en el conjunto de entrenamiento.
 
 \medskip
-\textbf{Por qué falla, físicamente.} SN y F10.7 miden cuánta actividad hay
-\emph{en el Sol}, no si esa actividad está \emph{apuntando a la Tierra}. Una
-eyección espectacular dirigida al lado opuesto no produce ninguna tormenta. Sin
-información sobre la componente $B_z$ del campo interplanetario, medida en el
-punto L1, el poder predictivo es estructuralmente bajo.
+La explicación del bajo desempeño es de orden físico. Los índices SN y F10.7
+cuantifican la actividad presente en el Sol, pero no informan sobre su
+direccionalidad respecto de la Tierra: una eyección de masa coronal de gran
+magnitud dirigida hacia el hemisferio opuesto no produce tormenta geomagnética
+alguna. En ausencia de información sobre la componente $B_z$ del campo
+interplanetario, medida en el punto lagrangiano L1, la capacidad predictiva
+resulta estructuralmente limitada.
 
 \medskip
-\textbf{El contraste lo confirma.} Un modelo que añade persistencia
-($\Kp_{\max}$ de ayer, la media de los últimos 7 días y el valor de hace 27
-días) lleva el $R^2$ a \OLSRPersistencia{} y el $R^2$ fuera de muestra temporal a
-\RdosTemporalPersistencia. \textbf{El mejor predictor de la actividad
-geomagnética de mañana es la de hoy, no el Sol de anteayer.} Los armónicos de la
-rotación de Bartels, en cambio, no aportan de forma significativa
-($p = \PConjuntaBartels$).
+La comparación con un modelo alternativo respalda esta interpretación. Al
+incorporar términos de persistencia, concretamente el valor de $\Kp_{\max}$ del día
+anterior, la media de los siete días previos y el valor registrado veintisiete días
+atrás, el coeficiente de determinación asciende a \OLSRPersistencia{} y su
+contraparte fuera de muestra bajo validación temporal, a
+\RdosTemporalPersistencia. La actividad geomagnética del día siguiente se predice,
+por tanto, mucho mejor a partir de la actividad presente que a partir del estado
+del Sol dos días antes. Los armónicos asociados a la rotación de Bartels, en
+cambio, no aportan de manera significativa ($p = \PConjuntaBartels$).
 \end{cajaClave}
 
 % =====================================================================
@@ -706,30 +727,33 @@ $p \sim \mathrm{Beta}(\alpha,\beta)$:
 \underbrace{p^{\alpha-1}(1-p)^{\beta-1}}_{\text{prior}}
 = p^{\alpha+x-1}(1-p)^{\beta+n-x-1},
 \]
-que es el núcleo de una $\mathrm{Beta}(\alpha+x,\ \beta+n-x)$. Eso es toda la
-conjugación: la Beta es cerrada bajo verosimilitud binomial, y sus parámetros se
-leen como ``$\alpha$ éxitos y $\beta$ fracasos observados antes de mirar los
-datos''. Por eso $\alpha+\beta$ es el \emph{tamaño de muestra equivalente} del
-prior. Los resúmenes:
+expresión que constituye el núcleo de una $\mathrm{Beta}(\alpha+x,\ \beta+n-x)$.
+En ello consiste la conjugación: la familia Beta es cerrada bajo la verosimilitud
+binomial, y sus parámetros admiten la lectura de $\alpha$ éxitos y $\beta$ fracasos
+observados con anterioridad a los datos. De ahí que la suma $\alpha+\beta$ reciba
+el nombre de tamaño de muestra equivalente de la distribución previa. Los
+resúmenes de la posterior son
 \[
 \mathrm{MAP} = \frac{\alpha+x-1}{\alpha+\beta+n-2},\qquad
 \mathbb{E}[p \mid x] = \frac{\alpha+x}{\alpha+\beta+n}.
 \]
 
-\subsection{Los tres priors}
+\subsection{Distribuciones previas consideradas}
 
-\begin{itemize}[leftmargin=*,itemsep=2pt]
-\item \textbf{Jeffreys, $\mathrm{Beta}(1/2,1/2)$.} No es arbitrario: la
-información de Fisher del modelo binomial es $I(p) = n/[p(1-p)]$, y el prior de
-Jeffreys es $\pi(p) \propto \sqrt{I(p)} \propto p^{-1/2}(1-p)^{-1/2}$. Su virtud
-es la invariancia ante reparametrizaciones.
-\item \textbf{Uniforme, $\mathrm{Beta}(1,1)$.}
-\item \textbf{Informativo del ciclo 23.} Ese ciclo tuvo una tasa de tormentas del
-\TasaCicloPrevio\pc, más del doble de la observada en 2010--2023. Se le asigna
-un peso $m = \PesoPriorInformativo$ observaciones equivalentes, no las 37\,992
-reales: usarlas todas equivaldría a afirmar que ambos ciclos son
-intercambiables, lo cual es demasiado fuerte.
-\end{itemize}
+El análisis contempla tres distribuciones previas. La primera es la de Jeffreys,
+$\mathrm{Beta}(1/2,1/2)$, cuya elección no es arbitraria: la información de Fisher
+del modelo binomial vale $I(p) = n/[p(1-p)]$, de donde el prior de Jeffreys resulta
+$\pi(p) \propto \sqrt{I(p)} \propto p^{-1/2}(1-p)^{-1/2}$. Su propiedad
+característica es la invariancia ante reparametrizaciones, de manera que un
+análisis conducido sobre el logit de $p$ conduciría a la misma inferencia. La
+segunda es la uniforme, $\mathrm{Beta}(1,1)$.
+
+La tercera es informativa y se construye a partir del ciclo solar 23, que registró
+una tasa de tormentas de \TasaCicloPrevio\pc, más del doble de la observada en el
+periodo 2010--2023. Se le asigna un peso de $m = \PesoPriorInformativo$
+observaciones equivalentes y no las 37\,992 efectivamente disponibles, por cuanto
+emplear la totalidad equivaldría a postular que ambos ciclos son intercambiables,
+supuesto que la propia física del fenómeno desaconseja.
 
 \subsection{Corrección por autocorrelación}
 
@@ -741,10 +765,11 @@ la dependencia implica.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{fig08_bayes.pdf}
-\caption{El análisis bayesiano completo. Los paneles (b) y (c) contienen la
-lección metodológica: con $n$ completo las tres posteriores se superponen; con
-$n_{\text{eff}}$ el prior informativo se separa visiblemente. La conclusión de
-que ``el prior no importa'' era en parte un artefacto de haber exagerado el
+\caption{Análisis bayesiano completo. Los paneles (b) y (c) resumen el argumento
+metodológico: con el tamaño de muestra completo las tres distribuciones
+posteriores se superponen, mientras que al emplear $n_{\text{eff}}$ la previa
+informativa se separa de manera apreciable. La aparente irrelevancia de la
+distribución previa constituía, en parte, un artefacto de haber sobrestimado el
 tamaño de muestra.}
 \end{figure}
 
@@ -816,20 +841,20 @@ y aceptar con probabilidad $\min(1,r)$. La cadena tiene a $\pi$ como
 distribución estacionaria, y la demostración descansa en el balance detallado:
 $\pi(x)P(x\to x') = \pi(x')P(x'\to x)$ implica que $\pi$ es invariante.
 
-\begin{caja}{Tres detalles que sí importan}
-\textbf{1. Escala logarítmica y jacobiano.} Se muestrea
+\begin{caja}{Aspectos críticos de la implementación}
+\emph{Escala logarítmica y jacobiano.} Se muestrea
 $(\log\alpha, \log\theta)$ para que la caminata no proponga valores negativos.
 El jacobiano hace falta \emph{únicamente si el prior se declaró sobre el
 parámetro original}: aquí los priors se especifican directamente sobre
-$\log\alpha$ y $\log\theta$, así que \textbf{no} corresponde sumarlo. Añadirlo
+$\log\alpha$ y $\log\theta$, de modo que no corresponde sumarlo. Añadirlo
 convertiría el prior efectivo de $\mathcal{N}(0,2)$ en $\mathcal{N}(4,2)$, es
 decir una mediana de $\alpha$ cercana a 55 en vez de 1. En cambio, sí aparece en
 el caso conjugado de validación, donde el prior se escribe sobre $\lambda$.
 
-\textbf{2. Todo en logaritmos.} Comparar $\log u \leq \log r$ evita el
+\emph{Cálculo íntegramente en logaritmos.} Comparar $\log u \leq \log r$ evita el
 desbordamiento a cero de la verosimilitud de cientos de datos.
 
-\textbf{3. La adaptación se congela.} La escala de la propuesta se ajusta durante
+\emph{Congelación de la adaptación.} La escala de la propuesta se ajusta durante
 el calentamiento para acercar la aceptación a 0.30 y se congela al terminar: una
 cadena que sigue adaptándose no es markoviana.
 \end{caja}
@@ -875,17 +900,18 @@ $\theta = \MCMCTheta$ $[\MCMCThetaInf, \MCMCThetaSup]$, con MAP
 $(\MCMCMAPAlfa, \MCMCMAPTheta)$ prácticamente sobre el MLE
 $(\MLEAlfa, \MLETheta)$ de la misma verosimilitud.
 
-La comparación con la verosimilitud continua es instructiva: esta da
-$\alpha = \MCMCAlfaContinua$, del otro lado de 1. Como
-$\alpha < 1$ implica densidad monótona decreciente y $\alpha > 1$ una moda
-interior, \textbf{la elección de verosimilitud cambia la descripción cualitativa
-del fenómeno}, no solo el tercer decimal.
+La comparación con la verosimilitud continua resulta instructiva, dado que esta
+última conduce a $\alpha = \MCMCAlfaContinua$, valor situado al otro lado de la
+unidad. Puesto que $\alpha < 1$ implica una densidad monótona decreciente y
+$\alpha > 1$ una densidad con moda interior, la elección de verosimilitud altera
+la descripción cualitativa del fenómeno y no solamente la precisión numérica de
+las estimaciones.
 
 % =====================================================================
 \section{Interpretación integrada}
 \label{sec:ajustes}
 
-\subsection{El ajuste de la cola, y una lección metodológica}
+\subsection{Ajuste paramétrico de la cola de tormenta}
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{fig04_cola_tormenta.pdf}
@@ -894,26 +920,28 @@ los gráficos QQ delatan la causa del mal ajuste: los \NExceso{} valores de
 tormenta toman solo \NValoresDistintos{} valores distintos.}
 \end{figure}
 
-Ajustando Gamma, Lognormal y Weibull al exceso $\Kp - 5$ por el método habitual,
-las tres son rechazadas por Kolmogorov--Smirnov ($p_{\text{boot}} =
-\KSPBootstrap$). Un diagnóstico apresurado concluiría que ninguna familia sirve.
-Pero el problema no está en las familias: $\Kp$ es \textbf{discreto}, y la
-función de distribución empírica de un dato redondeado es una escalera de pocos
-peldaños.
+Al ajustar las distribuciones Gamma, Lognormal y Weibull al exceso $\Kp - 5$ por
+el procedimiento habitual, la prueba de Kolmogorov--Smirnov rechaza las tres
+($p_{\text{boot}} = \KSPBootstrap$). Un diagnóstico apresurado concluiría que
+ninguna de las familias resulta adecuada. La causa del rechazo, sin embargo, no
+reside en las familias sino en la naturaleza del dato: $\Kp$ es discreto, y la
+función de distribución empírica de una variable redondeada adopta la forma de una
+escalera con pocos peldaños.
 
-La verosimilitud que corresponde al dato realmente observado es la censurada por
-intervalo, $P(Y = y) = F(y+h) - F(y-h)$ con $h = 1/6$, que además resuelve el
-problema de los ceros exactos sin ningún truco. Y \textbf{cambia la respuesta}:
-con el ajuste continuo ingenuo gana la \GanadoraContinua; con la verosimilitud
-correcta gana la \GanadoraDiscreta{} (peso de Akaike 0.96).
+La verosimilitud que corresponde al dato efectivamente observado es la censurada
+por intervalo, $P(Y = y) = F(y+h) - F(y-h)$ con $h = 1/6$, que resuelve además el
+problema de los ceros exactos sin recurrir a artificio alguno. El cambio de
+verosimilitud modifica la respuesta: bajo el ajuste continuo la distribución
+seleccionada es la \GanadoraContinua, mientras que bajo la verosimilitud correcta
+lo es la \GanadoraDiscreta, con un peso de Akaike de 0.96.
 
-Aun así, ninguna de las tres ajusta bien en términos absolutos
-($\chi^2$: $p = \ChiCuadradoP$), y hay una razón física clara: $\Kp$ está
-\textbf{acotado superiormente en 9}, mientras que las tres familias tienen
-soporte infinito. Ninguna distribución de soporte no acotado puede describir bien
-una variable acotada.
+Ninguna de las tres familias ofrece, con todo, un ajuste satisfactorio en términos
+absolutos ($\chi^2$: $p = \ChiCuadradoP$), y la razón es de orden físico: el
+índice $\Kp$ está acotado superiormente en el valor 9, mientras que las tres
+distribuciones consideradas poseen soporte infinito. Ninguna distribución de
+soporte no acotado puede describir adecuadamente una variable acotada.
 
-\subsection{La cadena de Markov cierra el argumento}
+\subsection{Estructura markoviana de la serie}
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{fig10_markov.pdf}
@@ -936,123 +964,143 @@ anteriores necesitaron corrección.
 
 \subsection{Síntesis}
 
-\begin{enumerate}[leftmargin=*,itemsep=3pt]
-\item \textbf{La respuesta a la pregunta central es ``sí, con matices''.} $\Kp$
-es significativamente más severo en el máximo que en el mínimo (razón de tasas
-\RazonTasas$\times$, $P = \ProbMaxMayorMin$), pero el tamaño de efecto es pequeño
-y la relación \textbf{no es monótona}: la fase intermedia supera al máximo en
-$\Kp$ medio. Lo que el trabajo sostiene es el contraste binario entre tercil
-superior e inferior, no una relación dosis-respuesta.
+La respuesta a la pregunta central es afirmativa, aunque exige matices. El índice
+$\Kp$ resulta significativamente más severo durante la fase de máximo que durante
+la de mínimo, con una razón de tasas de \RazonTasas{} y una probabilidad posterior
+de \ProbMaxMayorMin. El tamaño del efecto es, sin embargo, pequeño, y la relación
+no es monótona, puesto que la fase intermedia supera a la de máximo en el valor
+medio de $\Kp$. Lo que el análisis sostiene es, en consecuencia, el contraste
+binario entre los terciles extremos, y no una relación de dosis y respuesta a lo
+largo del ciclo.
 
-\item \textbf{Frecuentista y bayesiano coinciden numéricamente y difieren
-conceptualmente.} Los intervalos son casi idénticos; solo la posterior permite
-afirmaciones probabilísticas directas sobre el parámetro.
+Los enfoques frecuentista y bayesiano coinciden en lo numérico y difieren en lo
+conceptual. Los intervalos que producen son prácticamente idénticos, si bien
+únicamente la distribución posterior admite afirmaciones probabilísticas directas
+sobre el parámetro.
 
-\item \textbf{Un solo hecho --- la autocorrelación --- atraviesa todo.} Redujo el
-tamaño efectivo, ensanchó los intervalos \FactorEnsanchamiento$\times$, bajó el
-estadístico de Welch, obligó a errores HAC y quedó medida en la matriz de
-transición.
+Un solo rasgo de los datos, la autocorrelación, atraviesa la totalidad del
+trabajo. Redujo el tamaño de muestra efectivo, ensanchó los intervalos por un
+factor de \FactorEnsanchamiento, disminuyó el estadístico de Welch, obligó a
+emplear errores estándar HAC en la regresión y quedó finalmente cuantificada en la
+matriz de transición markoviana.
 
-\item \textbf{El tratamiento estadístico correcto cambió dos respuestas}: cuál
-distribución ajusta mejor la cola, y de qué lado de $\alpha = 1$ cae la forma de
-la Gamma.
-\end{enumerate}
+Por último, el tratamiento estadístico apropiado modificó dos respuestas: cuál de
+las tres familias describe mejor la cola de tormenta, y de qué lado de $\alpha = 1$
+se sitúa el parámetro de forma de la distribución Gamma.
 
 % =====================================================================
 \section{Limitaciones y validez}
 
-\subsection{De los datos}
+\subsection{Limitaciones atribuibles a los datos}
 
-\begin{enumerate}[leftmargin=*,itemsep=2pt]
-\item \textbf{$\Kp$ es discreto y acotado en 9.} Ninguna distribución continua de
-soporte infinito lo describe bien en la cola. El modelo apropiado sería discreto
-y truncado --- una Beta-Binomial reescalada o una Pareto generalizada truncada.
-\item \textbf{$\Kp$ satura.} Por construcción no distingue una tormenta severa de
-una extrema una vez alcanzado el techo de la escala: los eventos de mayor interés
-práctico son los peor resueltos.
-\item \textbf{Una ventana de 14 años cubre poco más de un ciclo.} Las
-comparaciones se apoyan en un solo máximo y un solo mínimo profundo; con $n = 1$
-ciclo, generalizar es extrapolar.
-\item \textbf{El ciclo 24 fue anómalamente débil}, el más flojo en un siglo, lo
-que probablemente \emph{atenúa} el contraste medido.
-\item \textbf{Cobertura geográfica.} $\Kp$ agrega trece observatorios
-subaurorales, casi todos del hemisferio norte y ninguno en Sudamérica. No
-describe bien la respuesta geomagnética en latitudes bajas, como el Perú.
-\end{enumerate}
+El índice $\Kp$ es discreto y está acotado superiormente en el valor 9, de manera
+que ninguna distribución continua de soporte infinito lo describe adecuadamente en
+la cola. Un modelo apropiado habría de ser discreto y truncado, como una
+Beta-Binomial reescalada o una Pareto generalizada con truncamiento superior.
+A ello se añade que el índice satura: una vez alcanzado el techo de la escala deja
+de distinguir entre una tormenta severa y una extrema, de modo que los eventos de
+mayor interés práctico son precisamente los peor resueltos.
 
-\subsection{De los métodos}
+La ventana de catorce años cubre poco más de un ciclo solar completo. Las
+comparaciones entre fases descansan sobre un único máximo y un único mínimo
+profundo, por lo que extender las conclusiones a otros ciclos constituye una
+extrapolación y no una generalización. El ciclo 24 fue además el más débil del
+último siglo, circunstancia que probablemente atenúa el contraste medido y que, de
+confirmarse, implicaría que el efecto real es mayor que el estimado aquí.
 
-\begin{enumerate}[leftmargin=*,itemsep=2pt,start=6]
-\item \textbf{La verosimilitud atenuada por $n_{\text{eff}}$ es una
-aproximación}, no un modelo generativo. La alternativa formal sería un
-Beta-Binomial jerárquico con sobredispersión o una cadena de Markov de dos
-estados con priors sobre las transiciones --- justamente lo que la Sección~13
-midió.
-\item \textbf{$\tau$ es un parámetro estimado.} Para $\Kp$ vale \TauKp{}
-intervalos, un valor grande que arrastra la recurrencia de 27 días; el
-$n_{\text{eff}}$ resultante debe leerse como orden de magnitud, no como cifra
-exacta.
-\item \textbf{La clasificación por terciles es una decisión.} Se verificó contra
-una regla alternativa y la conclusión se mantiene, pero la magnitud del efecto
-depende de dónde se pongan los cortes.
-\item \textbf{El rezago óptimo se eligió mirando los datos}, aunque el modelo
-principal usa uno fijado por física y la curva es plana en esa región.
-\item \textbf{Asociación, no causalidad.} Nada aquí identifica un efecto causal.
-\end{enumerate}
+Debe considerarse asimismo la cobertura geográfica. El índice agrega las
+mediciones de trece observatorios subaurorales, situados casi todos en el
+hemisferio norte y ninguno en Sudamérica, por lo que no describe adecuadamente la
+respuesta geomagnética en latitudes bajas como las del Perú.
 
-\subsection{Reproducibilidad y uso ético}
+\subsection{Limitaciones atribuibles a los métodos}
 
-Toda la aleatoriedad deriva de una única semilla (\texttt{SEMILLA = 20260101}).
-Las dependencias están fijadas en \texttt{requirements.txt} con las versiones
-exactas usadas; los metadatos del análisis registran Python \texttt{3.14.5},
-numpy \texttt{2.4.1}, scipy \texttt{1.17.1}, pandas \texttt{2.3.3}, statsmodels
-\texttt{0.14.6} y scikit-learn \texttt{1.8.0}. El comando \texttt{make todo}
-reproduce desde cero: descarga, datasets, análisis, figuras, pruebas, notebook,
-informe y diapositivas. El script de análisis se niega a escribir en
-\texttt{resultados/} si se invoca en modo de desarrollo, para que el informe
-nunca cite cifras calculadas con menos repeticiones de las declaradas.
+La verosimilitud atenuada por el tamaño de muestra efectivo constituye una
+aproximación pragmática y no un modelo generativo. La alternativa formalmente
+correcta sería un modelo Beta-Binomial jerárquico con sobredispersión, o bien una
+cadena de Markov de dos estados con distribuciones previas sobre las
+probabilidades de transición, que es precisamente la estructura que la Sección~13
+cuantifica.
 
-Los datos son índices geofísicos agregados: no hay individuos, no hay riesgo de
-reidentificación y no hay poblaciones vulnerables afectadas. Se respetan ambas
-licencias y se cita cada fuente.
+El parámetro $\tau$ es a su vez una cantidad estimada. En el caso de $\Kp$ alcanza
+\TauKp{} intervalos, valor elevado que incorpora la recurrencia de veintisiete
+días asociada a la rotación solar, de manera que el $n_{\text{eff}}$ resultante
+debe interpretarse como un orden de magnitud y no como una cifra exacta.
+
+La clasificación por terciles constituye una decisión metodológica. Se verificó
+frente a una regla alternativa construida sobre las fechas oficiales del ciclo 24
+y la conclusión se mantiene, si bien la magnitud del efecto depende de dónde se
+sitúen los cortes. De modo análogo, el rezago óptimo se seleccionó examinando los
+datos, aunque el modelo principal emplea un rezago fijado por consideraciones
+físicas y la curva de correlación resulta prácticamente plana en esa región.
+
+Cabe subrayar, por último, que la totalidad de los resultados corresponde a
+relaciones de asociación. El diseño del estudio no permite identificar efectos
+causales.
+
+\subsection{Reproducibilidad y uso ético de los datos}
+
+Toda fuente de aleatoriedad deriva de una única semilla
+(\texttt{SEMILLA = 20260101}). Las dependencias están fijadas en
+\texttt{requirements.txt} con las versiones exactas empleadas, y los metadatos del
+análisis registran Python \texttt{3.14.5}, numpy \texttt{2.4.1}, scipy
+\texttt{1.17.1}, pandas \texttt{2.3.3}, statsmodels \texttt{0.14.6} y
+scikit-learn \texttt{1.8.0}. El comando \texttt{make todo} reproduce el trabajo
+desde cero, incluyendo la descarga de los datos, la construcción de los conjuntos
+analíticos, el análisis, las figuras, las pruebas, el notebook, el informe y las
+diapositivas. El script de análisis rechaza la escritura en \texttt{resultados/}
+cuando se invoca en modo de desarrollo, con el fin de que el informe no cite
+cifras calculadas con menos repeticiones de las declaradas.
+
+Los datos empleados son índices geofísicos agregados. No involucran individuos, no
+comportan riesgo de reidentificación y no afectan a poblaciones vulnerables. Se
+respetan las condiciones de ambas licencias y se cita cada fuente.
 
 % =====================================================================
 \section{Conclusiones}
 
-\begin{enumerate}[leftmargin=*,itemsep=4pt]
-\item \textbf{Existe evidencia estadística sólida} de que $\Kp$ es más severo
-durante el máximo solar que durante el mínimo. La tasa de tormentas pasa de
-\TasaMinimo\pc{} a \TasaMaximo\pc{} (\RazonTasas$\times$; IC creíble 95\pc{}
-$[\RazonBayesInf, \RazonBayesSup]\times$), con dominancia estocástica completa y
-$P(p_{\max} > p_{\min} \mid \text{datos}) = \ProbMaxMayorMin$.
+Existe evidencia estadística sólida de que el índice $\Kp$ es más severo durante
+el máximo solar que durante el mínimo. La tasa de tormentas asciende de
+\TasaMinimo\pc{} a \TasaMaximo\pc, lo que supone un factor de \RazonTasas{} con
+intervalo creíble al 95\pc{} de $[\RazonBayesInf, \RazonBayesSup]$, y se observa
+dominancia estocástica completa junto con una probabilidad posterior
+$P(p_{\max} > p_{\min} \mid \text{datos})$ de \ProbMaxMayorMin.
 
-\item \textbf{El efecto es real pero pequeño.} $d$ de Cohen $= \DCohen$, $r$
-biserial $= \RBiserial$, $P(\Kp_{\max} > \Kp_{\min}) = \ProbEstrictaMayor$. Los
-$p$-valores astronómicos del análisis ingenuo son un artefacto del tamaño de
-muestra, no una medida de importancia.
+El efecto es real, si bien de magnitud pequeña. La $d$ de Cohen vale \DCohen, la
+correlación de rango biserial \RBiserial{} y la probabilidad de superioridad
+\ProbEstrictaMayor. Los valores $p$ extraordinariamente reducidos que produce el
+análisis ingenuo constituyen un artefacto del tamaño de muestra y no una medida de
+la importancia del efecto.
 
-\item \textbf{El número de manchas no ordena la severidad dentro del ciclo.} La
-fase intermedia registra el $\Kp$ medio más alto (\MediaIntermedio) y 2015 ---
-no 2014 --- es el año más tormentoso. Consecuencia operativa directa: planificar
-solo por el pico de manchas subestima el riesgo de la fase descendente.
+El número de manchas solares no ordena la severidad geomagnética dentro del ciclo.
+La fase intermedia registra el valor medio de $\Kp$ más alto (\MediaIntermedio) y
+el año más tormentoso del periodo es 2015 y no 2014. De ello se sigue una
+implicación operativa directa: una planificación basada exclusivamente en el
+máximo de manchas solares subestima el riesgo asociado a la fase descendente del
+ciclo.
 
-\item \textbf{La autocorrelación es el hecho estructural del dataset.}
-$n_{\text{eff}} = \NEfectivoTormenta$ frente a $n = \NTrihorario$; los intervalos
-honestos son \FactorEnsanchamiento$\times$ más anchos que los ingenuos.
+La autocorrelación constituye el rasgo estructural más relevante del conjunto de
+datos. El tamaño de muestra efectivo asciende a \NEfectivoTormenta{} frente a un
+total de \NTrihorario{} observaciones, de manera que los intervalos correctamente
+calculados resultan \FactorEnsanchamiento{} veces más anchos que los obtenidos
+bajo el supuesto de independencia.
 
-\item \textbf{Los índices solares tienen poder predictivo nulo} sobre el $\Kp$
-diario ($R^2 = \OLSR$; \emph{negativo} en validación temporal). La persistencia
-lo supera ampliamente ($R^2 = \OLSRPersistencia$). Predecir tormentas requiere
-datos de viento solar en L1, no solo observaciones del disco solar.
+Los índices solares carecen de capacidad predictiva sobre el valor diario de
+$\Kp$, con un coeficiente de determinación de \OLSR{} dentro de muestra y negativo
+bajo validación temporal. Un modelo basado en la persistencia de la propia serie
+lo supera con holgura ($R^2 = \OLSRPersistencia$). La predicción de tormentas
+geomagnéticas requiere, por tanto, mediciones de viento solar en el punto L1 y no
+únicamente observaciones del disco solar.
 
-\item \textbf{Frecuentista y bayesiano coinciden}, como predice
-Bernstein--von Mises, pero el segundo permite afirmaciones probabilísticas
-directas y hace explícita la información previa.
+Los enfoques frecuentista y bayesiano conducen a conclusiones coincidentes, según
+predice el teorema de Bernstein--von Mises, si bien el segundo permite
+afirmaciones probabilísticas directas sobre el parámetro y explicita la
+información previa incorporada al análisis.
 
-\item \textbf{Dentro de las tres familias pedidas, la \GanadoraDiscreta{}
-describe mejor la cola de tormenta}, aunque ninguna ajusta bien en términos
-absolutos porque $\Kp$ está acotado en 9.
-\end{enumerate}
+Dentro de las tres familias contempladas en la consigna, la \GanadoraDiscreta{}
+describe mejor la cola de tormenta, aunque ninguna de ellas ofrece un ajuste
+satisfactorio en términos absolutos, dado que $\Kp$ está acotado superiormente en
+el valor 9.
 
 % =====================================================================
 \section{Declaración individual de contribución}

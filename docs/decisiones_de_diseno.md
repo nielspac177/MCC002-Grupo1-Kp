@@ -1,195 +1,245 @@
-# Decisiones de diseño
+# Registro de decisiones de diseño
 
-Registro de las decisiones que podrían haberse tomado de otra manera, con el contexto que
-las motivó y la consecuencia de haberlas tomado. Sirve para dos cosas: defenderlas en la
-sustentación, y saber qué habría que rehacer si alguna resultara equivocada.
-
-Formato: **contexto → decisión → alternativas descartadas → consecuencia**.
+Este documento reúne las decisiones metodológicas del proyecto que admitían más de
+una resolución razonable. De cada una se consigna el contexto que la motivó, la
+opción adoptada, las alternativas que se descartaron y las consecuencias que
+acarrea. El propósito es doble: disponer de una justificación explícita durante la
+sustentación oral, y saber con precisión qué habría que rehacer si alguna de estas
+decisiones resultara equivocada.
 
 ---
 
-## D1. La fase del ciclo se define solo con información solar
+## D1. Definición de la fase del ciclo solar
 
-**Contexto.** La pregunta central compara Kp entre máximos y mínimos solares. Hay que
-decidir qué día pertenece a qué fase, y esa decisión puede fabricar el resultado.
+**Contexto.** La pregunta central del trabajo compara el índice Kp entre máximos y
+mínimos del ciclo solar, de modo que resulta necesario asignar cada día a una fase.
+Esa asignación condiciona el resultado que después se mide.
 
-**Decisión.** Terciles del número de manchas suavizado a 13 meses (norma SIDC), fijados
-antes de mirar Kp. La clasificación no usa ninguna variable geomagnética.
+**Decisión adoptada.** Se clasifican los meses por terciles del número de manchas
+solares suavizado a trece meses, según la norma del SIDC. La regla quedó fijada
+antes de examinar los valores de Kp y no emplea ninguna variable geomagnética.
 
 **Alternativas descartadas.**
-- *Clasificar por nivel de actividad geomagnética.* Circular: se estaría definiendo el
-  predictor con el desenlace.
-- *Usar solo las fechas oficiales de máximo y mínimo del ciclo 24.* Descarta la mayor
-  parte de los datos. Se conserva como verificación de robustez
-  (`ciclo.fase_por_ventanas_fisicas`) y da la misma conclusión.
-- *Regresión sobre SN continuo en vez de contraste por fases.* Supondría monotonía, que
-  los datos contradicen (ver D8).
 
-**Consecuencia.** La comparación es defendible frente a la acusación de circularidad. El
-precio es que los cortes de tercil son una elección: la magnitud del efecto depende de
-dónde se pongan, aunque el signo y la significancia no.
+- *Clasificar según el nivel de actividad geomagnética observada.* El
+  procedimiento sería circular, puesto que definiría el predictor a partir del
+  desenlace que se pretende explicar.
+- *Emplear únicamente las fechas oficiales de máximo y mínimo del ciclo 24.* Esta
+  regla descarta la mayor parte de las observaciones. Se conserva como
+  verificación de robustez (`ciclo.fase_por_ventanas_fisicas`) y conduce a la
+  misma conclusión.
+- *Sustituir el contraste entre fases por una regresión sobre el número de manchas
+  tratado como variable continua.* Tal especificación supondría una relación
+  monótona que los datos contradicen, según se discute en la decisión D8.
 
----
-
-## D2. Dos paneles con granularidades distintas
-
-**Contexto.** Kp es trihorario (40 904 valores) y los índices solares son diarios (5 113).
-
-**Decisión.** Las proporciones de tormenta se calculan sobre el panel trihorario; la
-regresión se ajusta sobre el diario, con `Kp_max` del día como respuesta.
-
-**Alternativa descartada.** Unir por fecha y ajustar sobre los 40 904 intervalos. Cada
-valor solar se replicaría ocho veces: el tamaño de muestra aparente se multiplica por 8 y
-los errores estándar caen por √8 ≈ 2.8 sin que exista información nueva.
-
-**Consecuencia.** Los errores estándar de la regresión son honestos. El costo es que se
-pierde resolución intradiaria en la respuesta, pero `Kp_max` es además la variable
-operativamente relevante: el pico define la severidad del día.
+**Consecuencias.** La comparación queda a salvo de la objeción de circularidad. El
+precio es que los cortes de tercil constituyen una elección: la magnitud del efecto
+depende de dónde se sitúen, aunque su signo y su significancia no.
 
 ---
 
-## D3. Nada supone independencia sin corregirlo
+## D2. Tratamiento diferenciado de las dos granularidades temporales
 
-**Contexto.** El tiempo de autocorrelación integrado es de 141 intervalos para Kp (unas
-424 horas) y de 4.3 para el indicador de tormenta.
+**Contexto.** El índice Kp se publica con resolución trihoraria (40 904
+observaciones en la ventana de estudio), mientras que los índices solares son
+diarios (5 113 observaciones).
 
-**Decisión.** Cada procedimiento clásico se reporta junto con su versión corregida:
-Wilson con n efectivo, bootstrap por bloques, Welch con n efectivo, errores HAC en la
+**Decisión adoptada.** Las proporciones de tormenta se calculan sobre el panel
+trihorario, que es la resolución nativa del evento. La regresión se ajusta sobre el
+panel diario, tomando como respuesta el valor máximo de Kp del día.
+
+**Alternativa descartada.** Unir ambas fuentes por fecha y ajustar la regresión
+sobre los 40 904 intervalos. Ese procedimiento replicaría ocho veces cada
+observación solar, con lo que el tamaño de muestra aparente se multiplicaría por
+ocho y los errores estándar disminuirían por un factor cercano a √8 ≈ 2.8 sin que
+mediara información adicional alguna.
+
+**Consecuencias.** Los errores estándar de la regresión reflejan la información
+efectivamente disponible. Se pierde resolución intradiaria en la variable
+respuesta, si bien el máximo diario resulta además la magnitud operativamente
+pertinente, dado que el pico determina la severidad de la jornada.
+
+---
+
+## D3. Corrección sistemática por dependencia temporal
+
+**Contexto.** El tiempo de autocorrelación integrado alcanza 141 intervalos en el
+caso de Kp, equivalentes a unas 424 horas de memoria, y 4.3 intervalos en el del
+indicador binario de tormenta.
+
+**Decisión adoptada.** Cada procedimiento clásico se reporta acompañado de su
+versión corregida: intervalo de Wilson con tamaño de muestra efectivo, bootstrap
+por bloques, prueba de Welch con tamaño efectivo, errores estándar HAC en la
 regresión y verosimilitud atenuada en el modelo bayesiano.
 
 **Alternativas descartadas.**
-- *Ignorarlo.* Es el "error a evitar" que la consigna del grupo menciona explícitamente.
-- *Submuestrear a intervalos independientes.* Descartaría el 97 % de los datos y sesgaría
-  la muestra hacia periodos de calma.
-- *Modelar la dependencia explícitamente* (Beta-Binomial jerárquico, cadena de Markov de
-  dos estados con priors). Es la solución formal y queda señalada en las limitaciones;
-  excede el alcance de la consigna.
 
-**Consecuencia.** Los intervalos son ~2× más anchos y los p-valores, varios órdenes de
-magnitud mayores. Las conclusiones sobreviven, pero con la fuerza que los datos realmente
-sostienen.
+- *Omitir la corrección.* La consigna del grupo señala expresamente la
+  autocorrelación entre los errores que deben evitarse.
+- *Submuestrear hasta obtener intervalos independientes.* El procedimiento
+  descartaría alrededor del 97 % de las observaciones y sesgaría la muestra hacia
+  los periodos de calma, que son los más numerosos.
+- *Modelar la dependencia de forma explícita* mediante un Beta-Binomial jerárquico
+  o una cadena de Markov de dos estados con distribuciones previas sobre las
+  probabilidades de transición. Constituye la solución formalmente correcta y así
+  se consigna en las limitaciones del informe, pero excede el alcance de la
+  consigna.
+
+**Consecuencias.** Los intervalos resultan aproximadamente el doble de anchos y los
+valores p se elevan en varios órdenes de magnitud. Las conclusiones se mantienen,
+si bien con la fuerza que los datos efectivamente sostienen.
 
 ---
 
-## D4. Verosimilitud censurada por intervalo para el ajuste de la cola
+## D4. Verosimilitud censurada por intervalo en el ajuste de la cola
 
-**Contexto.** Kp está redondeado a múltiplos de 1/3; los 706 valores de tormenta toman
-solo 11 valores distintos. Ajustar densidades continuas a datos redondeados hace que
-Kolmogorov-Smirnov rechace cualquier modelo.
+**Contexto.** Los valores de Kp se publican redondeados a múltiplos de un tercio,
+de manera que las 706 observaciones en régimen de tormenta toman únicamente once
+valores distintos. Ajustar densidades continuas a datos redondeados conduce a que
+la prueba de Kolmogorov-Smirnov rechace cualquier modelo, con independencia de su
+adecuación.
 
-**Decisión.** Maximizar la verosimilitud que corresponde al dato observado,
-P(Y = y) = F(y+h) − F(y−h) con h = 1/6, y evaluar la bondad de ajuste con chi-cuadrado
-sobre las celdas discretas.
+**Decisión adoptada.** Se maximiza la verosimilitud que corresponde al dato
+efectivamente observado, P(Y = y) = F(y + h) − F(y − h) con h = 1/6, y la bondad de
+ajuste se evalúa mediante una prueba chi-cuadrado sobre las celdas discretas.
 
 **Alternativas descartadas.**
-- *Sumar una constante arbitraria* (el proyecto de referencia sumaba 0.005) para evitar
-  los ceros exactos. Sin justificación y sensible al valor elegido.
-- *Añadir ruido uniforme (dithering).* Funciona, pero introduce aleatoriedad en el
-  resultado y es menos directo de explicar.
 
-**Consecuencia.** **Cambia la respuesta a la pregunta secundaria 1**: con el ajuste
-continuo ingenuo gana la Lognormal; con la verosimilitud correcta gana la Gamma (peso de
-Akaike 0.96). Y el problema del cero exacto se resuelve solo, porque la celda del cero es
-[−h, h] y su probabilidad es simplemente F(h).
+- *Sumar una constante arbitraria para evitar los ceros exactos*, procedimiento que
+  emplea el proyecto de referencia con un desplazamiento de 0.005. Carece de
+  justificación y el resultado depende del valor escogido.
+- *Añadir ruido uniforme mediante dithering.* El método funciona, pero introduce
+  aleatoriedad en el resultado y su explicación resulta menos directa.
 
----
-
-## D5. El MCMC muestrea la misma verosimilitud que el trabajo defiende
-
-**Contexto.** El bloque de ajustes concluye que la verosimilitud continua es incorrecta
-para un índice redondeado.
-
-**Decisión.** El muestreador Metropolis-Hastings tiene como objetivo la posterior con
-verosimilitud censurada por intervalo. La versión continua se conserva solo como
-contraste explícito.
-
-**Alternativa descartada.** Muestrear la verosimilitud continua, que es lo más simple.
-Sería incoherente demostrar que un modelo está mal y después estimarlo.
-
-**Consecuencia.** La forma estimada pasa de α ≈ 1.45 a α ≈ 0.72. Como α > 1 implica una
-densidad con moda interior y α < 1 una monótona decreciente, la elección de verosimilitud
-cambia la **descripción cualitativa** del fenómeno.
+**Consecuencias.** El cambio de verosimilitud modifica la respuesta a la primera
+pregunta secundaria: bajo el ajuste continuo la distribución seleccionada es la
+Lognormal, mientras que bajo la verosimilitud correcta lo es la Gamma, con un peso
+de Akaike de 0.96. El problema de los ceros exactos se resuelve por añadidura,
+puesto que la celda correspondiente al cero es [−h, h] y su probabilidad equivale
+sencillamente a F(h).
 
 ---
 
-## D6. Sin jacobiano en `log_posterior_gamma`, con jacobiano en el caso conjugado
+## D5. Coherencia entre la verosimilitud estimada y la muestreada
 
-**Contexto.** El muestreador se mueve en (log α, log θ) para respetar la positividad de
-los parámetros.
+**Contexto.** El bloque dedicado a los ajustes paramétricos concluye que la
+verosimilitud continua resulta inadecuada para un índice redondeado.
 
-**Decisión.** No sumar el jacobiano en `log_posterior_gamma`, porque allí el prior ya está
-declarado sobre log α y log θ. Sí sumarlo en `log_posterior_tasa_gamma_conjugada`, donde
-el prior se escribe como densidad sobre λ.
+**Decisión adoptada.** El muestreador de Metropolis-Hastings tiene por objetivo la
+distribución posterior construida sobre la verosimilitud censurada por intervalo.
+La versión continua se conserva únicamente como término de contraste.
 
-**Por qué importa.** Sumarlo en el primer caso convertiría el prior efectivo sobre log α
-de N(0, 2) en N(4, 2), es decir una mediana de α cercana a 55 en vez de 1. El efecto
-numérico con n = 706 es despreciable, pero la especificación quedaría mal descrita.
+**Alternativa descartada.** Muestrear la verosimilitud continua, que constituye la
+opción más simple desde el punto de vista de la implementación. Resultaría
+incoherente demostrar la inadecuación de una especificación y proceder acto seguido
+a estimarla.
 
-**Regla general que se sigue.** El jacobiano corrige el cambio de variable **de la densidad
-que uno escribió**: solo hace falta si el prior se declaró sobre el parámetro original.
-
----
-
-## D7. Dos esquemas de validación cruzada, y se cree el segundo
-
-**Contexto.** La consigna pide k-fold. En una serie temporal autocorrelacionada, el k-fold
-aleatorio entrena con días posteriores y evalúa en días anteriores.
-
-**Decisión.** Reportar ambos: k-fold aleatorio (lo pedido) y TimeSeriesSplit con
-separación de 14 días entre entrenamiento y prueba. Se usa el segundo para juzgar la
-capacidad predictiva, y se acompaña de tres baselines (media del entrenamiento,
-persistencia y climatología mensual).
-
-**Por qué la separación.** Sin ella, la última observación de entrenamiento y la primera
-de prueba están correlacionadas, y parte del "acierto" es memoria, no predicción.
-
-**Consecuencia.** El contraste es el resultado: R² = +0.02 con k-fold aleatorio y −0.11
-con validación temporal. La brecha es el precio de ignorar el tiempo.
+**Consecuencias.** El parámetro de forma estimado pasa de α ≈ 1.45 a α ≈ 0.72. Dado
+que α > 1 implica una densidad con moda interior y α < 1 una densidad monótona
+decreciente, la elección de verosimilitud altera la descripción cualitativa del
+fenómeno y no solamente la precisión de las estimaciones.
 
 ---
 
-## D8. Se reporta que la relación no es monótona
+## D6. Tratamiento del jacobiano en el cambio a escala logarítmica
 
-**Contexto.** La fase intermedia registra un Kp medio (1.770) mayor que la de máximo
-(1.702), y 2014 —el máximo del ciclo 24— tiene una de las tasas de tormenta más bajas.
+**Contexto.** El muestreador opera sobre (log α, log θ) con el fin de respetar la
+positividad de ambos parámetros.
 
-**Decisión.** Presentarlo como hallazgo central y no como nota al pie, y limitar la
-afirmación a lo que sostiene el contraste binario entre terciles.
+**Decisión adoptada.** No se incorpora el término jacobiano en
+`log_posterior_gamma`, dado que en esa función las distribuciones previas están ya
+declaradas sobre log α y log θ. Sí se incorpora en
+`log_posterior_tasa_gamma_conjugada`, donde la distribución previa se escribe como
+densidad sobre λ.
 
-**Alternativa descartada.** Reportar solo el contraste máximo/mínimo, que da un resultado
-limpio y sugiere una relación dosis-respuesta que los datos no sostienen.
+**Justificación.** Incorporarlo en el primer caso transformaría la distribución
+previa efectiva sobre log α de N(0, 2) en N(4, 2), lo que equivale a situar la
+mediana de α en torno a 55 en lugar de 1. Con n = 706 el efecto numérico resulta
+despreciable, pero la especificación quedaría descrita de manera incorrecta.
 
-**Consecuencia.** La conclusión es más matizada y menos vendible, pero es la correcta y
-tiene una consecuencia operativa concreta: planificar solo por el pico de manchas
-subestima el riesgo de la fase descendente.
-
----
-
-## D9. El modo de desarrollo no puede publicar resultados
-
-**Contexto.** `ejecutar_analisis.py --rapido` usa un quinto de las repeticiones de
-bootstrap y un cuarto de las iteraciones de MCMC.
-
-**Decisión.** El script se niega por código a escribir en `resultados/` cuando se invoca
-en modo rápido, y redirige a `resultados_borrador/`.
-
-**Alternativa descartada.** Confiar en la disciplina de quien ejecuta. Es exactamente el
-tipo de error que no produce ningún síntoma: el informe citaría cifras calculadas con
-menos repeticiones de las declaradas y nadie lo notaría.
-
-**Consecuencia.** Los PDF solo pueden contener cifras de una corrida completa.
+**Regla general.** El jacobiano corrige el cambio de variable de la densidad que se
+ha escrito, de modo que resulta necesario únicamente cuando la distribución previa
+se declaró sobre el parámetro original.
 
 ---
 
-## D10. Ninguna cifra de los PDF se escribe a mano
+## D7. Empleo de dos esquemas de validación cruzada
 
-**Contexto.** La consigna penaliza con hasta 4 puntos sobre 20 las inconsistencias entre
-notebook, informe y exposición.
+**Contexto.** La consigna solicita validación cruzada por k-fold. En una serie
+temporal autocorrelacionada, el k-fold aleatorio entrena el modelo con días
+posteriores y lo evalúa sobre días anteriores.
 
-**Decisión.** El análisis emite `resultados/macros.tex` con 117 cantidades; el informe y
-las diapositivas las consumen mediante macros de LaTeX. Se valida que los nombres de macro
-sean solo letras, porque un dígito rompe la compilación con un error oscuro.
+**Decisión adoptada.** Se reportan ambos esquemas: el k-fold aleatorio, que es el
+solicitado, y una partición temporal con separación de catorce días entre los
+tramos de entrenamiento y prueba. La capacidad predictiva se juzga sobre el segundo,
+acompañado de tres referencias de comparación: la media del tramo de entrenamiento,
+la persistencia y la climatología mensual.
 
-**Consecuencia.** La inconsistencia es imposible por construcción. Ya evitó un error real:
-el número de días estaba calculado como 14 × 365 = 5110, ignorando los tres años
-bisiestos; el valor correcto es 5113.
+**Justificación de la separación temporal.** Sin ella, la última observación de
+entrenamiento y la primera de prueba se encuentran correlacionadas, de modo que
+parte del acierto aparente proviene de la memoria de la serie y no de una capacidad
+predictiva genuina.
+
+**Consecuencias.** El contraste entre ambos esquemas constituye en sí mismo un
+resultado: el coeficiente de determinación fuera de muestra alcanza +0.04 bajo
+k-fold aleatorio y −0.09 bajo validación temporal. La discrepancia cuantifica el
+sesgo optimista que introduce ignorar el ordenamiento temporal.
+
+---
+
+## D8. Comunicación del carácter no monótono de la relación
+
+**Contexto.** La fase intermedia del ciclo registra un valor medio de Kp de 1.770,
+superior al 1.702 correspondiente a la fase de máximo. El año 2014, que constituye
+el máximo del ciclo 24, presenta una de las tasas de tormenta más bajas del periodo.
+
+**Decisión adoptada.** El hallazgo se presenta como resultado central y no como
+observación marginal, y las afirmaciones se limitan a lo que sostiene el contraste
+binario entre terciles extremos.
+
+**Alternativa descartada.** Reportar únicamente el contraste entre máximo y mínimo.
+El resultado sería más nítido, pero sugeriría una relación de dosis y respuesta que
+los datos no respaldan.
+
+**Consecuencias.** La conclusión resulta más matizada y menos vistosa, si bien es la
+que corresponde a la evidencia disponible, y posee una implicación operativa
+concreta: planificar exclusivamente en función del máximo de manchas solares
+subestima el riesgo asociado a la fase descendente del ciclo.
+
+---
+
+## D9. Restricción del modo de desarrollo
+
+**Contexto.** La invocación `ejecutar_analisis.py --rapido` reduce el número de
+repeticiones del bootstrap a la quinta parte y las iteraciones del muestreador MCMC
+a la cuarta.
+
+**Decisión adoptada.** El script rechaza por construcción la escritura en el
+directorio `resultados/` cuando se invoca en modo rápido, y redirige la salida a
+`resultados_borrador/`.
+
+**Alternativa descartada.** Confiar en la disciplina de quien ejecuta el análisis.
+Se trata precisamente de la clase de error que no produce síntoma alguno: el informe
+citaría cifras calculadas con menos repeticiones de las declaradas sin que ningún
+mecanismo lo advirtiera.
+
+**Consecuencias.** Los documentos finales solo pueden contener cifras procedentes de
+una ejecución completa.
+
+---
+
+## D10. Generación automática de todas las cantidades numéricas
+
+**Contexto.** La consigna contempla una penalización de hasta cuatro puntos sobre
+veinte por inconsistencias entre el notebook, el informe y la exposición oral.
+
+**Decisión adoptada.** El análisis genera el archivo `resultados/macros.tex` con 125
+cantidades, que el informe y las diapositivas consumen mediante macros de LaTeX. Se
+valida además que los nombres de macro contengan únicamente letras, dado que la
+presencia de un dígito interrumpe la compilación con un mensaje de error poco
+informativo.
+
+**Consecuencias.** La inconsistencia entre documentos resulta imposible por
+construcción. El mecanismo ya evitó un error real: el número de días de la ventana
+figuraba calculado como 14 × 365 = 5110, cifra que ignora los tres años bisiestos
+del periodo; el valor correcto es 5113.

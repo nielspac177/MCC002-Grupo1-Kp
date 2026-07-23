@@ -5,7 +5,7 @@
     "repeticiones_bootstrap": 4000,
     "repeticiones_ks_bootstrap": 400,
     "iteraciones_mcmc_por_cadena": 30000,
-    "segundos_de_ejecucion": 59.7,
+    "segundos_de_ejecucion": 58.1,
     "versiones": {
       "python": "3.14.5",
       "plataforma": "darwin",
