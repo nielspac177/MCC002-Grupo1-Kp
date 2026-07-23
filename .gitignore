@@ -24,3 +24,7 @@ data/raw/*.txt
 
 # Sistema
 .DS_Store
+MCC002_2026-1_Grupo1_*.zip
+entrega/
+resultados_borrador/
+figures_borrador/

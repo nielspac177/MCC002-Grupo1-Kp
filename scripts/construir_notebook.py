@@ -400,7 +400,16 @@ $$\tau = 1 + 2\sum_{k\ge 1}\rho(k)$$
 mide cuántos intervalos hacen falta para obtener un dato "nuevo", y el tamaño de
 muestra efectivo es $n_{\text{eff}} = n/\tau$.
 
-Para el indicador de tormenta, $n_{\text{eff}} \approx 9\,477$: hay **cuatro veces menos
+**Un detalle de implementación que cambia el resultado.** La suma hay que truncarla en
+algún punto, porque los $\rho(k)$ de rezagos altos son ruido. La regla ingenua —cortar en
+el primer $\rho(k) \le 0$— **subestima $\tau$**, porque basta que el ruido muestral empuje
+un solo $\rho$ por debajo de cero para que la suma se detenga antes de tiempo. Usamos la
+**secuencia inicial positiva de Geyer**, que corta en la primera *suma apareada*
+$\Gamma_k = \rho(2k) + \rho(2k+1)$ no positiva. Con la regla correcta, $\tau$ para $Kp$
+pasa de 33 a 141 intervalos: unas 424 horas de memoria, que recogen la recurrencia de
+27 días de las regiones activas solares.
+
+Para el indicador de tormenta, $n_{\text{eff}} \approx 9\,500$: hay **cuatro veces menos
 información** de la que sugiere el conteo de filas. Todo método que suponga
 independencia —Wilson, bootstrap iid, $t$ de Welch, la binomial del modelo bayesiano—
 subestima la incertidumbre por un factor cercano a $\sqrt{\tau} \approx 2$.
@@ -488,9 +497,14 @@ $t$ de Welch cae de $\approx 20.5$ a $\approx 4.0$. La diferencia **sigue siendo
 significativa** —el intervalo por bloques excluye el cero con holgura— pero pasa de
 "imposible por azar" a "sólida", que es lo que los datos realmente sostienen.
 
-Y el tamaño de efecto es **pequeño**: $d \approx 0.25$, $r$ biserial $\approx 0.15$. La
-probabilidad de que un intervalo tomado al azar en el máximo supere a uno del mínimo es
-apenas ~57 %, no 90 %. Hay un desplazamiento real y modesto de toda la distribución.
+Y el tamaño de efecto es **pequeño**: $d \approx 0.25$, $r$ biserial $\approx 0.15$.
+
+Aquí conviene una precisión que se pasa por alto con frecuencia. La cantidad
+$U/(n_x n_y)$ que devuelve Mann-Whitney **no** es $P(X > Y)$ sino
+$P(X>Y) + \tfrac{1}{2}P(X=Y)$, la *medida de dominancia común*. Con $Kp$ discreto —solo
+26 valores posibles— la masa de empates es del 8.8 %, así que la diferencia importa: la
+dominancia común vale 0.578, pero la probabilidad de superioridad estricta es **0.535**.
+Hay un desplazamiento real y modesto de toda la distribución, no una separación clara.
 """)
 
 C(r"""
@@ -503,6 +517,33 @@ M(r"""
 panel central muestra **dominancia estocástica**: la curva del máximo está enteramente
 por debajo de la del mínimo, o sea $P(Kp > k)$ es mayor en el máximo para todo umbral
 $k$. No es solo la cola la que se mueve: la distribución entera se desplaza.
+""")
+
+M(r"""
+### Un detalle que corregimos tras la revisión
+
+Las fases del ciclo **no son intervalos de tiempo contiguos**: la de máximo son cuatro
+tramos separados por hasta siete años y la de mínimo, dos. Si se concatenan y se calcula
+la autocorrelación sobre la serie resultante, lo que se mide es el **salto de nivel entre
+tramos**, no la memoria física de las tormentas: $\tau$ en la fase de máximo se infla de
+31 a 78. Y el bootstrap por bloques construiría bloques que empalman el final de 2015 con
+el principio de 2022.
+
+Por eso $\tau$ y los bloques se calculan **dentro de cada tramo contiguo**, usando las
+posiciones originales de cada observación en la serie completa.
+""")
+
+C(r"""
+print("Tramos temporalmente contiguos de cada fase (en intervalos de 3 h):")
+for fase, largos in central["tramos_contiguos"].items():
+    print(f"  {fase:8s} {len(largos)} tramos, largos = {largos}")
+print()
+print(f"tau en la fase de máximo (por tramos) = {central['welch_n_efectivo'].extra['tau_x']:.1f}")
+print(f"tau en la fase de mínimo (por tramos) = {central['welch_n_efectivo'].extra['tau_y']:.1f}")
+print()
+print("Probabilidades de orden, sin ambigüedad:")
+for k, v in central["probabilidades_de_orden"].items():
+    print(f"  {k:20s} {v}")
 """)
 
 C(r"""
@@ -729,6 +770,16 @@ $L = \lceil 2\tau \rceil$: bloques de al menos dos tiempos de memoria.
 """)
 
 C(r"""
+# El largo de bloque es un parámetro de afinación: reportamos la curva, no un valor.
+sens = fr.sensibilidad_largo_bloque(tri["tormenta"].to_numpy().astype(float),
+                                    largos=[1, 5, 9, 20, 35, 70, 150, 300],
+                                    B=1200, semilla=SEMILLA)
+print(sens.round(5).to_string(index=False))
+print(f"\nL elegido por la regla del proyecto: "
+      f"{fr.largo_bloque_recomendado(tri['tormenta'].to_numpy().astype(float))}")
+""")
+
+C(r"""
 prop["tabla"][["anio", "n", "x", "proporcion", "n_efectivo",
                "wilson_inf", "wilson_sup", "boot_bloques_inf", "boot_bloques_sup",
                "amplitud_wilson", "amplitud_boot_bloques"]].round(5)
@@ -743,13 +794,24 @@ M(r"""
 **Figura 5.** Cuatro intervalos sobre el mismo dato. La lección: **el intervalo no es
 una propiedad de los datos, es una propiedad de los supuestos**. Wald y Wilson difieren
 por la aproximación normal; las versiones que reconocen la autocorrelación son
-sistemáticamente ~1.7× más anchas.
+sistemáticamente ~2× más anchas.
+
+### El largo de bloque no es un detalle menor
+
+Elegir $L = 2\tau$ parece razonable pero se queda corto: recupera solo tres cuartas partes
+del ensanchamiento teórico $\sqrt{\tau}$. Un síntoma delator es que el intervalo por
+bloques salga **más angosto** que la corrección analítica por $n_{\text{eff}}$, cuando
+ambos estiman lo mismo. Usamos
+
+$$L = \max\{\lceil 2\tau \rceil,\ \lceil n^{1/3} \rceil\},$$
+
+donde el segundo término es la tasa óptima conocida (Hall, Horowitz y Jing, 1995) y actúa
+como piso. Como el valor de $L$ es una decisión y no un dato, reportamos además la curva
+completa de sensibilidad.
 
 ## Evaluación crítica
 
 Reportar el intervalo de Wilson ingenuo sería reportar una precisión que no tenemos.
-Con el ajuste correcto, la tasa global de tormentas es
-$1.73\ \%\ [1.51,\ 1.95]$ en vez de $1.73\ \%\ [1.60,\ 1.86]$.
 
 Nótese 2020: $n_{\text{eff}} = n$ porque solo hubo 3 tormentas en todo el año y la
 serie es casi constante. Con tan pocos eventos no hay autocorrelación que estimar, y el
@@ -907,6 +969,30 @@ el coeficiente de SN salga indistinguible de cero mientras el de F10.7 es signif
 con dos regresores casi colineales, el modelo no puede repartir el crédito entre ellos.
 No es un defecto a "corregir" eliminando uno; es información sobre lo que los datos
 pueden y no pueden identificar.
+""")
+
+M(r"""
+### Por qué no se leen los coeficientes individuales
+
+Con VIF $\approx 7$, SN y F10.7 miden lo mismo con instrumentos distintos y el modelo no
+puede repartir el crédito entre ellos: uno sale con $p = 0.996$ y el otro con $p = 0.004$.
+Concluir de ahí que "el flujo de radio predice y las manchas no" sería **falso**.
+
+La pregunta bien planteada es conjunta: *¿aportan algo los índices solares, tomados como
+bloque?* La responde una prueba de Wald con covarianza HAC. Lo mismo vale para la pareja
+$(\sin, \cos)$: cada uno por separado no significa nada, porque la fase del ciclo anual
+se reparte entre ambos.
+""")
+
+C(r"""
+for etiqueta, prueba in [("índices solares", reg["modelo_fisico"]["prueba_conjunta_solar"]),
+                         ("estacionalidad", reg["modelo_fisico"]["prueba_conjunta_estacional"])]:
+    print(f"{etiqueta:18s} F({prueba['gl_numerador']}, {prueba['gl_denominador']}) = "
+          f"{prueba['estadistico_F']:8.3f}   p = {prueba['p_valor']:.3e}")
+    print(f"{'':18s} H0: {prueba['hipotesis_nula']}")
+print()
+print("→ Conjuntamente los índices solares SÍ aportan; la estacionalidad, controlando")
+print("  por el nivel solar y sobre la severidad diaria, NO.")
 """)
 
 C(r"""
@@ -1133,6 +1219,29 @@ print(bay["sensibilidad_n_efectivo"][["prior", "media_post", "MAP_post",
 """)
 
 M(r"""
+### Un análisis de sensibilidad que sí puede detectar sensibilidad
+
+Comparar tres priors con tamaños equivalentes 1, 2 y 500 contra una muestra de decenas de
+miles de observaciones **no es un análisis de sensibilidad**: es aritmética. Que las
+posteriores coincidan estaba garantizado de antemano y no constituye evidencia de nada.
+
+La pregunta con contenido es otra: *¿cuánta confianza en que los ciclos solares son
+intercambiables haría falta para cambiar la conclusión?* Eso se responde barriendo el peso
+$m$ hasta el extremo de usar los 37 992 intervalos reales del ciclo 23.
+""")
+
+C(r"""
+bay_previo = analisis.bloque_bayes(tri, prev, prop, semilla=SEMILLA)
+print(bay_previo["barrido_peso_prior"].round(5).to_string(index=False))
+print()
+print("Lectura: hasta m ≈ 500 el prior apenas se nota. Con m = 5000 (medio ciclo")
+print("equivalente) el MAP se desplaza casi un 40 %. La conclusión es robusta salvo")
+print("que se esté dispuesto a afirmar que los ciclos solares son intercambiables,")
+print("cosa que la propia física del problema desaconseja: el ciclo 23 fue mucho más")
+print("activo que el 24.")
+""")
+
+M(r"""
 ### La corrección bayesiana por autocorrelación
 
 La binomial supone intervalos independientes, y ya sabemos que no lo son. Reescalamos
@@ -1309,8 +1418,24 @@ mcmc = analisis.bloque_mh(tri, n_iter=30_000, n_calentamiento=10_000, semilla=SE
 
 print(f"Datos: {mcmc['n']} excesos de tormenta")
 print(f"Tasas de aceptación por cadena: {[round(a, 3) for a in mcmc['tasas_aceptacion']]}\n")
-print("Posterior en escala natural:")
+print("Posterior en escala natural (verosimilitud CENSURADA POR INTERVALO):")
 print(mcmc["resumen_natural"].round(5).to_string(index=False))
+print()
+print("Para contraste, con la verosimilitud CONTINUA (la que el bloque 6 descartó):")
+print(mcmc["resumen_verosimilitud_continua"].round(5).to_string(index=False))
+""")
+
+M(r"""
+### Coherencia: se muestrea la verosimilitud que el trabajo defiende
+
+Sería incoherente demostrar en la Sección 6 que la verosimilitud continua es incorrecta
+para un índice redondeado y después muestrear justamente esa. El objetivo del muestreador
+es la posterior con **verosimilitud censurada por intervalo**.
+
+La diferencia no es cosmética: la forma pasa de $\alpha \approx 1.45$ (continua) a
+$\alpha \approx 0.72$ (censurada). Como $\alpha > 1$ implica una densidad con moda
+interior y $\alpha < 1$ una densidad monótona decreciente, **la elección de verosimilitud
+cambia la descripción cualitativa del fenómeno**, no el tercer decimal.
 """)
 
 C(r"""

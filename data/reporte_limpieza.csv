@@ -1,5 +1,5 @@
 paso,variable,afectados,criterio,accion,porcentaje_de_dias
-1. Centinelas -1 a NaN,todas las numericas,0,el formato GFZ codifica faltante como -1,convertido a NaN al leer,0.0
+1. Centinelas -1 a NaN,"Kp, ap, Ap, SN, F10.7",16,el formato GFZ codifica dato faltante como -1,convertido a NaN al leer el archivo,0.313
 2. Rafagas de radio en F10.7,"F10_7obs, F10_7adj",9,"|F10.7 - mediana movil de 7 dias| > 50 sfu, o valor > 400 sfu",marcado y excluido de la regresion (valor original conservado),0.176
 3. Faltantes de F10.7 en origen,F10_7adj,8,dias sin medicion en Penticton,se dejan como NaN; descartados por lista en la regresion,0.156
 4. Faltantes de Kp,"['Kp_00', 'Kp_03', 'Kp_06', 'Kp_09', 'Kp_12', 'Kp_15', 'Kp_18', 'Kp_21']",0,ninguno: la serie definitiva esta completa,sin accion,0.0

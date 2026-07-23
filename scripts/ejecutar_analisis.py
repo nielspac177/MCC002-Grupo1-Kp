@@ -351,9 +351,11 @@ def escribir_macros_latex(salida, central, prop, bay, mcmc, val, reg, mk, ajuste
         "KSPBootstrap": fmt(float(ajustes["tabla"].loc[0, "KS_p_bootstrap"]), 4),
         "ChiCuadradoP": f"{float(ajustes['tabla_discretizada'].loc[0, 'chi2_p']):.1e}",
         # regresion
-        "OLSR2": fmt(ols.r2, 4),
-        "OLSR2Persistencia": fmt(ols_p.r2, 4),
+        "OLSR": fmt(ols.r2, 4),
+        "OLSRPersistencia": fmt(ols_p.r2, 4),
         "OLSN": str(ols.n),
+        "NMaximoObs": f"{central['n_maximo']:,}".replace(",", "\\,"),
+        "NMinimoObs": f"{central['n_minimo']:,}".replace(",", "\\,"),
         "RezagosHAC": str(ols.rezagos_hac),
         "RezagoOptimo": str(reg["rezago_optimo"]),
         "RazonSEMaxima": fmt(float(ols.tabla["razon_SE"].max()), 2),
@@ -446,6 +448,13 @@ def escribir_macros_latex(salida, central, prop, bay, mcmc, val, reg, mk, ajuste
         "BarridoMTotal": fmt(
             float(mcmc_barrido_map(bay, int(bay["n_ciclo_previo"]))) * 100, 3),
     }
+
+    # Los nombres de macro de LaTeX solo admiten letras: un digito rompe la
+    # compilacion con un error oscuro. Se verifica aqui para que el fallo salte
+    # al generar y no al compilar.
+    invalidas = [k for k in macros if not k.isalpha()]
+    if invalidas:
+        raise ValueError(f"Nombres de macro invalidos para LaTeX (solo letras): {invalidas}")
 
     lineas = ["% Generado por scripts/ejecutar_analisis.py -- NO EDITAR A MANO.",
               "% Cada macro contiene una cifra producida por el analisis.", ""]
