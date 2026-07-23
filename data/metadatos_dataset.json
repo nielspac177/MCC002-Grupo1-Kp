@@ -1,0 +1,26 @@
+{
+  "ventana": [
+    2010,
+    2023
+  ],
+  "filas_trihorario": 40904,
+  "filas_diario": 5113,
+  "filas_ciclo_previo": 37992,
+  "umbral_tormenta_Kp": 5.0,
+  "cortes_tercil_SN_suavizado": [
+    25.547644649257546,
+    85.46700162143709
+  ],
+  "meses_por_fase": {
+    "minimo": 56,
+    "intermedio": 56,
+    "maximo": 56
+  },
+  "verificacion_SN_vs_SILSO": {
+    "dias_comparados": 5113,
+    "dias_identicos": 5113,
+    "porcentaje_identico": 100.0,
+    "diferencia_maxima": 0.0,
+    "correlacion": 0.9999999999999999
+  }
+}

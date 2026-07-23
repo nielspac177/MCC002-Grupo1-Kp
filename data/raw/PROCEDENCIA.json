@@ -1,0 +1,29 @@
+{
+  "descargado_utc": "2026-07-23T02:14:56+00:00",
+  "fuentes": [
+    {
+      "archivo": "kp_ap_sn_f107_since_1932.txt",
+      "url": "https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt",
+      "descripcion": "Kp, ap, Ap, SN y F10.7 diarios desde 1932 (GFZ Potsdam)",
+      "licencia": "CC BY 4.0 (SN: CC BY-NC 4.0)",
+      "bytes": 5494975,
+      "sha256": "4fe7a9c968415bd213ef1c07cb71edca76d19bff69812926a56f88c8e9e91d53"
+    },
+    {
+      "archivo": "silso_sn_d_tot_v2.0.txt",
+      "url": "https://www.sidc.be/SILSO/DATA/SN_d_tot_V2.0.txt",
+      "descripcion": "Numero diario total de manchas solares v2.0 (WDC-SILSO)",
+      "licencia": "CC BY-NC 4.0",
+      "bytes": 2893776,
+      "sha256": "5efdad35ceb10ced7a30d54f0913dd4ed073076f45c0b8c231df99f88943adb7"
+    },
+    {
+      "archivo": "kp_formato.txt",
+      "url": "https://kp.gfz.de/app/format/Kp_ap_Ap_SN_F107_format.txt",
+      "descripcion": "Descripcion oficial del formato de los archivos GFZ",
+      "licencia": "CC BY 4.0",
+      "bytes": 11071,
+      "sha256": "dccb51b9af7fc23a701ed857170e76c77bf151c91dda1dc2095e2b07e7ef7c94"
+    }
+  ]
+}

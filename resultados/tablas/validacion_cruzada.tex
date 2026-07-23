@@ -1,0 +1,10 @@
+\begin{tabular}{lrrrrrrrrrrrrr}
+\toprule
+modelo & esquema & RMSE\_media & RMSE\_desv & MAE\_media & MAE\_desv & R2\_fuera\_de\_muestra\_media & R2\_fuera\_de\_muestra\_desv & RMSE\_media\_entrenamiento\_media & RMSE\_media\_entrenamiento\_desv & RMSE\_persistencia\_media & RMSE\_persistencia\_desv & RMSE\_climatologia\_media & RMSE\_climatologia\_desv \\
+\midrule
+solo indices solares & K-fold aleatorio & 1.2987 & 0.0198 & 1.0305 & 0.0147 & 0.0199 & 0.0125 & 1.3129 & 0.0204 & 1.3132 & 0.0277 & 1.3019 & 0.0171 \\
+solo indices solares & TimeSeriesSplit (gap=14) & 1.3329 & 0.1262 & 1.0653 & 0.0845 & -0.1124 & 0.1455 & 1.3286 & 0.0897 & 1.3100 & 0.0902 & 1.3301 & 0.1222 \\
+con persistencia & K-fold aleatorio & 1.1189 & 0.0202 & 0.8599 & 0.0108 & 0.2723 & 0.0151 & 1.3118 & 0.0132 & 1.3142 & 0.0227 & 1.3014 & 0.0163 \\
+con persistencia & TimeSeriesSplit (gap=14) & 1.1284 & 0.0909 & 0.8751 & 0.0607 & 0.2052 & 0.0658 & 1.3289 & 0.0845 & 1.3107 & 0.0915 & 1.3314 & 0.1182 \\
+\bottomrule
+\end{tabular}

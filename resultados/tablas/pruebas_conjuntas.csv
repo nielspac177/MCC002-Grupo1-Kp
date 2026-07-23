@@ -1,0 +1,5 @@
+variables,estadistico_F,p_valor,gl_numerador,gl_denominador,hipotesis_nula
+"SN_rez2, F107_rez2",25.239333033168588,1.2379514732125195e-11,2,5089,SN_rez2 = F107_rez2 = 0 (conjuntamente)
+"mes_sin, mes_cos",0.337235448849603,0.7137567199503475,2,5089,mes_sin = mes_cos = 0 (conjuntamente)
+"Kp_max_rez1, Kp_max_rez27, Kp_max_media7",579.2404912942612,1e-323,3,5059,Kp_max_rez1 = Kp_max_rez27 = Kp_max_media7 = 0 (conjuntamente)
+"bartels_sin, bartels_cos",2.27827151729032,0.10256627176885492,2,5059,bartels_sin = bartels_cos = 0 (conjuntamente)

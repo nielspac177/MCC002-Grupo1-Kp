@@ -1,0 +1,30 @@
+# MCC002 - Trabajo Final - Grupo 1
+# Versiones fijadas a las usadas para producir los resultados del informe.
+# Reproducir con:  python -m venv .venv && .venv/bin/pip install -r requirements.txt
+#
+# Requiere Python 3.10 o superior (probado con 3.14.5).
+
+# --- Nucleo del analisis (exigidos por la consigna) ---
+numpy==2.4.1
+scipy==1.17.1
+pandas==2.3.3
+matplotlib==3.10.8
+seaborn==0.13.2
+statsmodels==0.14.6
+
+# --- Validacion cruzada ---
+scikit-learn==1.8.0
+
+# --- Notebook ejecutable de extremo a extremo ---
+nbformat==5.10.4
+nbconvert==7.17.1
+ipykernel==7.2.0
+jupyter-client==8.8.0
+
+# --- Pruebas ---
+pytest==9.1.1
+
+# Nota: NO se usan pymc ni numpyro. La consigna exige que el sampler
+# Metropolis-Hastings este implementado desde cero, y lo esta en
+# src/kp_mcc002/mh.py. La verificacion cruzada del sampler se hace contra una
+# posterior conjugada con formula cerrada (scipy), no contra otra libreria.

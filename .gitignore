@@ -1,0 +1,26 @@
+# Entorno
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Datos crudos: se descargan con scripts/descargar_datos.py.
+# No se versionan (5.5 MB + 2.9 MB) pero su procedencia y hash SHA-256 si.
+data/raw/*.txt
+!data/raw/PROCEDENCIA.json
+
+# Artefactos de LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.vrb
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# Sistema
+.DS_Store
